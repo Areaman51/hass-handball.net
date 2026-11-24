@@ -67,15 +67,15 @@ Die Caches gehören zum jeweiligen API-Client/Coordinator und sind nicht als ins
 
 ## Aktionen
 
-Quelle: `services.yaml` **und** die Registrierung in `__init__.py`. Eine deklarierte Aktion bedeutet nicht automatisch, dass ihr Handler fehlerfrei funktioniert.
+Quelle: `services.yaml` **und** die Registrierung in `__init__.py`. **Der unveröffentlichte Reparaturstand bindet die drei Handler korrekt an Home Assistant.** In der veröffentlichten Version `v0.1.0` besteht der alte Bindungsfehler weiterhin. Die Reparatur wurde isoliert unter HA 2026.11.2 über echte Dienstaufrufe und nach frischem Prozess geprüft; sie ist damit weder produktiv installiert noch veröffentlicht. Siehe [Prüfstand](pruefstand.md#unveröffentlichter-reparaturstand--23-november-2026).
 
 | Aktion | Daten | Tatsächlicher Umfang/Grenze |
 |---|---|---|
 | `handballnet.refresh_team_data` | Pflichtfeld `team_id` als Text | Sucht den ersten Coordinator, in dessen geladenen `teams` das Team vorkommt, und fordert ein Update dieses **gesamten Eintrags** an. Kein gezielter Cache-Bypass; bei unbekanntem Team keine aussagekräftige Rückgabe. |
-| `handballnet.diagnose_team` | Pflichtfeld `team_id` als Text | Im YAML beschrieben, Handler ist derzeit aber nicht passend an `hass` und `ServiceCall` gebunden. Nicht als zuverlässig nutzbaren Diagnoseweg voraussetzen. |
-| `handballnet.reload_config` | keine Felder | Im Code deklariert/registriert, Handler erwartet jedoch ein HA-Objekt statt des beim Dienstaufruf übergebenen `ServiceCall`. Für einen verlässlichen Reload die HA-Eintragsoberfläche oder einen Neustart nutzen. |
+| `handballnet.diagnose_team` | Pflichtfeld `team_id` als Text | Ruft Teaminformation und Spielplan ab und schreibt eine Zusammenfassung auf INFO-Logniveau. Kein strukturierter Diagnosedownload und kein Rückgabedatenversprechen; API-Fehler werden nicht als Erfolg verschluckt. |
+| `handballnet.reload_config` | keine Felder | Lädt alle vorhandenen `handballnet`-Einträge über die native Config-Entry-API nacheinander neu. Das ist kein Core-Neustart; während des Neuladens sind die betreffenden Entitäten vorübergehend neu aufzubauen. |
 
-Auch `refresh_team_data` ist derzeit direkt mit einem zweiparametrigen Handler registriert und nicht an das HA-Objekt gebunden. Die oben beschriebene Logik ist die **implementierte Absicht**, keine erfolgreiche Ende-zu-Ende-Dienstabnahme. Bis zur Reparatur der Handlerbindung sind die nativen HA-Funktionen zum Neuladen und der Diagnosedownload vorzuziehen.
+Namen, Eingabefelder und fachlicher Umfang bleiben unverändert. Die Reparatur bindet ausschließlich das HA-Objekt und übergibt den nativen `ServiceCall` korrekt. Sie macht einen Refresh nicht zum Cache-Bypass. Bei einer unverändert installierten `v0.1.0` bis zum gezielten Update die nativen HA-Funktionen zum Neuladen und den Diagnosedownload verwenden.
 
 Die reale Form eines Refresh-Aufrufs im Aktions-YAML wäre:
 
@@ -85,7 +85,7 @@ data:
   team_id: "AKTUELLE_TEAM_ID_EINTRAGEN"
 ```
 
-Der Platzhalter muss durch die eigene aktuelle ID ersetzt werden. Wegen der genannten Handlergrenze ist dieses Beispiel **keine Zusage einer derzeit funktionierenden Aktion**. Als `team_id` wird eine Anbieter-ID erwartet, keine HA-Entitäts-ID wie `sensor.…`. Es gibt keine entsprechend implementierte `tournament_id`-Refresh-Aktion.
+Der Platzhalter muss durch die eigene aktuelle ID ersetzt werden. Der Aufruf setzt den reparierten Code voraus, nicht bloß die unveränderte Versionsanzeige `0.1.0`. Als `team_id` wird eine Anbieter-ID erwartet, keine HA-Entitäts-ID wie `sensor.…`. Es gibt keine entsprechend implementierte `tournament_id`-Refresh-Aktion.
 
 ## Diagnose und Datenschutz
 

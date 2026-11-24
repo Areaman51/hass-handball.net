@@ -18,7 +18,11 @@ Erstes reguläres Release des Community-Forks **Areaman51/hass-handball.net**, a
 
 Home Assistant ab **2026.11.0**, gezielte native Laufzeitprüfung auf **2026.11.1**. Im benutzerdefinierten Repository `v0.1.0` installieren, angeforderten Neustart ausführen und eigene Sportdaten/Dashboardkarten konfigurieren. Vor Aktualisierung oder Quellenwechsel sichern. Bestehende Config-Entries nicht löschen; Original und Fork nicht parallel installieren. Ein bestehender Original→Fork-Quellenwechsel, vollständiger visueller UI-/OAuth-Durchlauf und die ganze Funktions-/Versionsmatrix sind nicht abgenommen. Bekannte Aktionshandler-/Tabellenattribut-/Legacy-Pokalfallback-Grenzen und geerbte Git-Historie bleiben ausdrücklich offengelegt. Details: [Installation](docs/installation-und-umstieg.md), [Prüfstand](docs/pruefstand.md), [Sicherheit](SECURITY.md).
 
-Die folgenden Abschnitte dokumentieren die Entstehung und damaligen Abnahmen; „kein Release“ bezieht sich dort auf den jeweiligen historischen Zeitpunkt.
+## Noch nicht veröffentlicht – gezielte Dienstreparatur
+
+- `refresh_team_data`, `diagnose_team` und `reload_config` korrekt an Home Assistant und dessen ServiceCall gebunden; Namen und fachlicher Umfang unverändert.
+- Zehn zusätzliche Regressionstestfälle und echte isolierte HA-2026.11.2-Dienstprüfungen einschließlich Wiederanlauf und Erhalt der Eintrags-/Entitätsidentitäten. API-/Cache-/Kartenverhalten nicht verändert.
+- Kein neues Release und keine Produktionsinstallation durch diesen lokalen Reparaturstand. Die alte Handlergrenze des oben beschriebenen Releases `v0.1.0` bleibt bis zu einem gezielten Update relevant. Details im [Prüfstand](docs/pruefstand.md#unveröffentlichter-reparaturstand--23-november-2026).
 
 ## Historische Härtungsabnahme vom 15./16. November 2026
 

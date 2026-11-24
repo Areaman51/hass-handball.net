@@ -42,7 +42,7 @@ Options separate polling intervals from central logo management. `update_interva
 
 Per-team game, statistics, table-position, health and live sensors, one live binary sensor and one calendar; club overview; tournament table, matchday schedule, positions and calendar. The no-table knockout helper has limitations and still relies on a legacy participant fallback.
 
-“Live” primarily means a two-hour window after scheduled start, not a confirmed live status. Schedule/table caches can last one hour and team information six hours. The default polling interval may delay detecting a kickoff. Declared custom actions currently have handler-binding issues; prefer native HA entry reload and diagnostics UI.
+“Live” primarily means a two-hour window after scheduled start, not a confirmed live status. Schedule/table caches can last one hour and team information six hours. The default polling interval may delay detecting a kickoff. Released v0.1.0 still has handler-binding issues in its custom actions; use native HA entry reload and diagnostics UI until the fix is installed. The unreleased repair binds all three handlers correctly and has been exercised through real HA 2026.11.2 service calls, including after a fresh process. This is not a deployment or publication claim; see the [verification record](pruefstand.md).
 
 Three cards are included and automatically loaded by the integration:
 

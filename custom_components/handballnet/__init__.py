@@ -1,4 +1,5 @@
 import os
+from functools import partial
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
@@ -8,7 +9,7 @@ PLATFORMS = ["sensor", "calendar", "binary_sensor"]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-async def async_reload_config(hass: HomeAssistant):
+async def async_reload_config(hass: HomeAssistant, call):
     for entry in hass.config_entries.async_entries(DOMAIN):
         await hass.config_entries.async_reload(entry.entry_id)
 
@@ -93,9 +94,9 @@ async def async_setup(hass: HomeAssistant, config: dict):
             for url_path, file_path in static_files:
                 hass.http.register_static_path(url_path, file_path, cache_headers=False)
 
-    hass.services.async_register(DOMAIN, "reload_config", async_reload_config)
-    hass.services.async_register(DOMAIN, "refresh_team_data", async_refresh_team_data)
-    hass.services.async_register(DOMAIN, "diagnose_team", async_diagnose_team)
+    hass.services.async_register(DOMAIN, "reload_config", partial(async_reload_config, hass))
+    hass.services.async_register(DOMAIN, "refresh_team_data", partial(async_refresh_team_data, hass))
+    hass.services.async_register(DOMAIN, "diagnose_team", partial(async_diagnose_team, hass))
     return True
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
