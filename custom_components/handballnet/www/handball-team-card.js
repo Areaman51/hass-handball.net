@@ -205,7 +205,12 @@ class HandballTeamCard extends HTMLElement {
   _renderTablePosition(tableState) {
     if (!tableState) return "";
     const a = tableState.attributes;
-    if (!a.position) return "";
+    // The integration publishes rank as state; previews may only have attributes.
+    const rawPosition = tableState.state ?? a.position;
+    const position = typeof rawPosition === "number" ||
+      (typeof rawPosition === "string" && /^\d+$/.test(rawPosition.trim()))
+      ? Number(rawPosition) : NaN;
+    if (!Number.isSafeInteger(position) || position < 1) return "";
 
     const rawDiff = Number(a.goal_difference);
     const diffLabel = isNaN(rawDiff)
@@ -220,7 +225,7 @@ class HandballTeamCard extends HTMLElement {
         <div class="section-title">Tabellenplatz</div>
         <div class="pos-row">
           <div class="rank-block">
-            <span class="rank-num">${handballTeamEsc(a.position)}</span>
+            <span class="rank-num">${handballTeamEsc(position)}</span>
             <span class="rank-dot">.</span>
           </div>
           <div class="pos-stats">
