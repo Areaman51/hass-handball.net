@@ -1,13 +1,12 @@
 import time
 from typing import Any
 from .base_sensor import HandballBaseSensor
-from ...utils import HandballNetUtils
+from ...match_status import match_status
 
 
 class HandballAllGamesSensor(HandballBaseSensor):
     def __init__(self, coordinator, entry, team_id, team_name, api=None):
         super().__init__(coordinator, entry, team_id, team_name)
-        self.utils = HandballNetUtils()
         self._team_id = team_id
         self._show_team_logo = True
 
@@ -23,9 +22,8 @@ class HandballAllGamesSensor(HandballBaseSensor):
         if not matches:
             return "Keine Spiele verfügbar"
 
-        next_match = team_bucket.get("next_match") or self.utils.get_next_match_info(
-            matches
-        )
+        # A present None is the coordinator's intentional rejection, not a miss.
+        next_match = team_bucket.get("next_match")
         return (
             f"Nächstes Spiel: {next_match['opponent']['name']}"
             if next_match
@@ -36,12 +34,9 @@ class HandballAllGamesSensor(HandballBaseSensor):
     def extra_state_attributes(self) -> dict[str, Any]:
         team_bucket = self._get_team_bucket()
         matches = team_bucket.get("matches", [])
-        next_match = team_bucket.get("next_match") or self.utils.get_next_match_info(
-            matches
-        )
-        last_match = team_bucket.get("last_match") or self.utils.get_last_match_info(
-            matches
-        )
+        # A present None is the coordinator's intentional rejection, not a miss.
+        next_match = team_bucket.get("next_match")
+        last_match = team_bucket.get("last_match")
 
         if not matches:
             return {
@@ -52,6 +47,7 @@ class HandballAllGamesSensor(HandballBaseSensor):
                 "recent_matches": [],
             }
 
+        now_ms = time.time() * 1000
         return {
             "next_match": next_match,
             "last_match": last_match,
@@ -61,9 +57,13 @@ class HandballAllGamesSensor(HandballBaseSensor):
             "upcoming_matches": [
                 match
                 for match in matches
-                if (match.get("startsAt") or 0) > time.time() * 1000
+                if (match.get("startsAt") or 0) > now_ms
+                and match_status(match) != "finished"
             ][:5],
             "recent_matches": [
-                match for match in matches if match.get("state") == "Post"
+                match for match in matches
+                if match_status(match) == "finished"
+                and isinstance(match.get("startsAt"), int)
+                and match["startsAt"] <= now_ms
             ][-5:],
         }

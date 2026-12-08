@@ -1,7 +1,9 @@
+import asyncio
 import json
 import logging
 import time
-from datetime import datetime
+from datetime import datetime, timezone
+from collections.abc import Awaitable, Callable
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote_plus
 
@@ -22,6 +24,7 @@ from .resource_limits import (
     validate_records,
 )
 from .utils import HandballNetUtils
+from .match_status import normalize_source_status
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -31,6 +34,7 @@ class HandballNetAPI:
     LEAGUE_TABLE_CACHE_TTL = 3600  # 1 hour
     TEAM_SCHEDULE_CACHE_TTL = 3600  # 1 hour
     TEAM_INFO_CACHE_TTL = 21600  # 6 hours
+    _MAX_SOURCE_OBSERVATIONS = 128
 
     def __init__(self, hass: HomeAssistant):
         self.hass = hass
@@ -41,6 +45,98 @@ class HandballNetAPI:
         self._team_schedule_cache: dict[str | int, tuple[float, List[Dict[str, Any]]]] = {}
         self._team_info_cache: dict[str | int, tuple[float, Dict[str, Any]]] = {}
         self._cache_sizes: dict[tuple[str, str | int], int] = {}
+        self._source_observations: dict[tuple[str, str | int], dict] = {}
+
+    def get_freshness(self) -> list[dict[str, Any]]:
+        """Return bounded observations, never entity timestamps or provider guesses.
+
+        last_validated_fetch_at means completion of the complete validated fetch,
+        including all pages. Ages use a monotonic clock; restart means unknown.
+        """
+        now = time.monotonic()
+        rows = []
+        for (cache_name, key), observed in self._source_observations.items():
+            cached = key in getattr(self, cache_name)
+            success = observed.get("success_monotonic")
+            rows.append(
+                {
+                    **{k: v for k, v in observed.items() if k != "success_monotonic"},
+                    "source": cache_name.removeprefix("_").removesuffix("_cache"),
+                    "source_id": key,
+                    "cache_present": cached,
+                    "data_age_seconds": max(0.0, now - success)
+                    if success is not None
+                    else None,
+                }
+            )
+        return rows
+
+    async def _read_source(
+        self,
+        cache_name: str,
+        key: str | int,
+        ttl: float,
+        load: Callable[[], Awaitable[Any]],
+        *,
+        max_entries: int,
+        endpoint: str,
+    ) -> Any:
+        validate_fields(str(key), endpoint)
+        identity = (cache_name, key)
+        if identity not in self._source_observations:
+            if len(self._source_observations) >= self._MAX_SOURCE_OBSERVATIONS:
+                self._source_observations.pop(next(iter(self._source_observations)))
+            self._source_observations[identity] = {
+                "last_attempt_at": None,
+                "last_validated_fetch_at": None,
+                "success_monotonic": None,
+                "last_error": None,
+            }
+        observation = self._source_observations[identity]
+        cache = getattr(self, cache_name)
+        cached = cache.get(key)
+        if cached is not None and time.time() - cached[0] < ttl:
+            observation.update(last_read_source="cache")
+            try:
+                if cache_name == "_team_schedule_cache":
+                    charge_match_records(len(cached[1]))
+                    resource_limits.charge_match_bytes(cached[1])
+            except Exception as error:
+                observation.update(last_outcome="error", last_error=type(error).__name__)
+                raise
+            observation.update(last_outcome="cache_hit", last_error=None)
+            return cached[1]
+        observation.update(
+            last_attempt_at=datetime.now(timezone.utc).isoformat(),
+            last_read_source="network",
+            last_outcome="pending",
+        )
+        try:
+            result = await load()
+            if result is None:
+                observation.update(last_outcome="unavailable", last_error=None)
+                return None
+            self._cache_result(
+                cache_name,
+                key,
+                result,
+                time.time(),
+                max_entries=max_entries,
+                endpoint=endpoint,
+            )
+        except asyncio.CancelledError:
+            observation.update(last_outcome="cancelled", last_error="CancelledError")
+            raise
+        except Exception as error:
+            observation.update(last_outcome="error", last_error=type(error).__name__)
+            raise
+        observation.update(
+            last_validated_fetch_at=datetime.now(timezone.utc).isoformat(),
+            success_monotonic=time.monotonic(),
+            last_outcome="success",
+            last_error=None,
+        )
+        return result
 
     def _cache_result(
         self, cache_name: str, key: str | int, result: Any, now: float,
@@ -212,67 +308,58 @@ class HandballNetAPI:
             "lastUpdated": None,
             "round": self._extract_round(match),
             "status": status.get("short_name"),
+            "match_status": normalize_source_status(status),
             "error": None,
         }
 
     async def get_team_schedule(self, team_id: str | int) -> Optional[List[Dict[str, Any]]]:
-        """Get team schedule/matches"""
-        now = time.time()
+        """Get a complete validated schedule or an explicitly observed cache hit."""
 
-        if team_id in self._team_schedule_cache:
-            timestamp, cached_data = self._team_schedule_cache[team_id]
-            if now - timestamp < self.TEAM_SCHEDULE_CACHE_TTL:
-                charge_match_records(len(cached_data))
-                resource_limits.charge_match_bytes(cached_data)
-                return cached_data
-
-        matches = await self._fetch_new_api_paginated(
-            "matches",
-            {"team_id": team_id},
-            referer=f"{HANDBALL_NET_WEB_URL}team/{team_id}",
-        )
-        result = [self._normalize_match(match, team_id) for match in matches]
-
-        if result is not None:
-            self._cache_result(
-                "_team_schedule_cache", team_id, result, now,
-                max_entries=20, endpoint="matches",
+        async def load():
+            matches = await self._fetch_new_api_paginated(
+                "matches",
+                {"team_id": team_id},
+                referer=f"{HANDBALL_NET_WEB_URL}team/{team_id}",
             )
+            return [self._normalize_match(match, team_id) for match in matches]
 
-        return result
+        return await self._read_source(
+            "_team_schedule_cache",
+            team_id,
+            self.TEAM_SCHEDULE_CACHE_TTL,
+            load,
+            max_entries=20,
+            endpoint="matches",
+        )
 
     async def get_team_info(self, team_id: str | int) -> Optional[Dict[str, Any]]:
-        """Get team information including logo"""
-        now = time.time()
+        """Get team information including logo."""
 
-        if team_id in self._team_info_cache:
-            timestamp, cached_data = self._team_info_cache[team_id]
-            if now - timestamp < self.TEAM_INFO_CACHE_TTL:
-                return cached_data
+        async def load():
+            payload = await self._make_new_api_request(
+                f"teams/{team_id}", {}, referer=f"{HANDBALL_NET_WEB_URL}team/{team_id}"
+            )
+            team_data = payload.get("data") if payload else None
+            if team_data is not None and not isinstance(team_data, dict):
+                raise HandballNetHTTPError(200, f"teams/{team_id}", "invalid team record")
+            if not team_data:
+                return None
+            validate_fields(team_data, f"teams/{team_id}")
+            club_logo = (team_data.get("club") or {}).get("logo")
+            team_data["logo"] = (
+                self.utils.normalize_logo_url(club_logo) if club_logo else None
+            )
+            team_data.setdefault("defaultTournament", None)
+            return team_data
 
-        payload = await self._make_new_api_request(
-            f"teams/{team_id}", {}, referer=f"{HANDBALL_NET_WEB_URL}team/{team_id}"
+        return await self._read_source(
+            "_team_info_cache",
+            team_id,
+            self.TEAM_INFO_CACHE_TTL,
+            load,
+            max_entries=50,
+            endpoint=f"teams/{team_id}",
         )
-        team_data = payload.get("data") if payload else None
-        if team_data is not None and not isinstance(team_data, dict):
-            raise HandballNetHTTPError(200, f"teams/{team_id}", "invalid team record")
-        if not team_data:
-            return None
-
-        validate_fields(team_data, f"teams/{team_id}")
-
-        club_logo = (team_data.get("club") or {}).get("logo")
-        team_data["logo"] = self.utils.normalize_logo_url(club_logo) if club_logo else None
-
-        # Not returned by the new API; schedule matches carry a fallback tournament id.
-        team_data.setdefault("defaultTournament", None)
-
-        self._cache_result(
-            "_team_info_cache", team_id, team_data, now,
-            max_entries=50, endpoint=f"teams/{team_id}",
-        )
-
-        return team_data
 
     def _normalize_standings(
         self, standings: List[Dict[str, Any]]
@@ -321,30 +408,27 @@ class HandballNetAPI:
         rows.sort(key=lambda r: r.get("rank") or 0)
         return rows
 
-    async def get_league_table(self, league_id: str | int) -> Optional[List[Dict[str, Any]]]:
-        """Get league table"""
-        now = time.time()
+    async def get_league_table(
+        self, league_id: str | int
+    ) -> Optional[List[Dict[str, Any]]]:
+        """Get the validated league table or an explicitly observed cache hit."""
 
-        if league_id in self._league_table_cache:
-            timestamp, cached_data = self._league_table_cache[league_id]
-            if now - timestamp < self.LEAGUE_TABLE_CACHE_TTL:
-                return cached_data
-
-        payload = await self._make_new_api_request(
-            "standings",
-            {"phase_id": league_id},
-            referer=f"{HANDBALL_NET_WEB_URL}ligen/{league_id}",
-        )
-        standings = validate_records(payload, "standings")
-        result = self._normalize_standings(standings)
-
-        if result is not None:
-            self._cache_result(
-                "_league_table_cache", league_id, result, now,
-                max_entries=20, endpoint="standings",
+        async def load():
+            payload = await self._make_new_api_request(
+                "standings",
+                {"phase_id": league_id},
+                referer=f"{HANDBALL_NET_WEB_URL}ligen/{league_id}",
             )
+            return self._normalize_standings(validate_records(payload, "standings"))
 
-        return result
+        return await self._read_source(
+            "_league_table_cache",
+            league_id,
+            self.LEAGUE_TABLE_CACHE_TTL,
+            load,
+            max_entries=20,
+            endpoint="standings",
+        )
 
     async def get_live_ticker(self, game_id: str) -> Optional[Dict[str, Any]]:
         """Get live ticker events for a game"""

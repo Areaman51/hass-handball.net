@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.0 – 8. Dezember 2026
+
+### Datenfrische und Spielstatus
+
+- Begrenzte quellenbezogene Frischebeobachtung: tatsächlicher Abschluss vollständig validierter Netzwerkabrufe, Cachetreffer, Fehler und monotones Datenalter getrennt. Sichtbar in Diagnose und zugeordneten Team-Health-Attributen; keine erfundene Provideränderungszeit und kein neuer Hintergrundpoller.
+- Gemeinsamer konservativer `match_status` aus expliziten Providerflags statt zeitbasiertem LIVE-Beweis. Coordinator, Live-Binärsensor, Kalender und Spieleauswahl verwenden denselben Vertrag. Unbekannte oder unbelegte Absagestatus bleiben unbekannt.
+- Letztes Spiel nur bei bestätigtem Abschluss; bewusst fehlende Coordinator-Auswahlen werden im Alle-Spiele-Sensor nicht durch Heuristiken wiederbelebt. Fehler erhalten vorherige Daten/Erfolgszeiten; Diagnosen geben Fehlerklassentypen statt Providerantwort- oder Exceptiontext aus.
+
+### Karten und Aktionen
+
+- Teamkartenrang aus dem tatsächlichen Sensorzustand, enger Legacyfallback auf `attributes.position` nur bei fehlendem State. Keine zusätzliche Turniereinrichtung für die Rangdarstellung nötig.
+- Optional `appearance: screenshot` für eine lokal weiße/türkise Teamkarte; Standard bleibt `theme`, andere Karten und das äußere HA-Theme unverändert.
+- Drei native Aktionshandler korrekt gebunden: `refresh_team_data`, `diagnose_team`, `reload_config`; Namen, fachlicher Umfang und Cachegrenzen unverändert.
+
+### Prüfung und Aktualisierung
+
+Der Laufzeitstand ist unabhängig reviewt, auf HA2026.12.0 nativ mit echten Flows/Diensten/Neuprozess geprüft und nach gezieltem Liveeinbau technisch sowie durch die kurze Nutzer-Funktionskontrolle abgenommen. Die Versionsanhebung auf `0.2.0` ändert gegenüber diesen abgenommenen Python-/Kartenbytes nur das Manifest. Details und klare Testgrenzen: [Prüfstand](docs/pruefstand.md).
+
+Vor einem Update sichern; bestehenden Einträgen, Logos und Dashboardverweisen keinen Lösch-/Neuaufbau aufzwingen. Regulären Tag `v0.2.0` in der bestehenden benutzerdefinierten Quelle auswählen, nach Installation Home Assistant neu starten und das Frontend neu laden. Original und Fork nicht parallel installieren. Diese Veröffentlichung verändert keine vorhandene HA-Installation selbst.
+
+### Verbleibende Grenzen
+
+Mobile Tabellenbeschneidung und widersprüchlicher Rangslot-/Teamvertrag bleiben offen. Health-`played_matches` bleibt zeitbasiert; die Statistikheuristik kann Zwischenstände als beendet werten. Keine vollständige Absagestatus-, Saisonwechsel-, Marketplace-Migrations- oder Funktionsmatrix zugesagt. Cachezeiten bleiben wirksam; „LIVE“ ist kein Push-/Aktualitätsversprechen. Die vollständige Althistorie folgt unverändert darunter.
+
 ## 0.1.0 – 16. November 2026
 
 Erstes reguläres Release des Community-Forks **Areaman51/hass-handball.net**, aufgebaut auf dem MIT-lizenzierten Original von **miggi92** und der PR-88-Historie. Die bisherigen Urheberhinweise bleiben erhalten; Zusammenarbeit ist ausdrücklich willkommen.
@@ -18,7 +42,9 @@ Erstes reguläres Release des Community-Forks **Areaman51/hass-handball.net**, a
 
 Home Assistant ab **2026.11.0**, gezielte native Laufzeitprüfung auf **2026.11.1**. Im benutzerdefinierten Repository `v0.1.0` installieren, angeforderten Neustart ausführen und eigene Sportdaten/Dashboardkarten konfigurieren. Vor Aktualisierung oder Quellenwechsel sichern. Bestehende Config-Entries nicht löschen; Original und Fork nicht parallel installieren. Ein bestehender Original→Fork-Quellenwechsel, vollständiger visueller UI-/OAuth-Durchlauf und die ganze Funktions-/Versionsmatrix sind nicht abgenommen. Bekannte Aktionshandler-/Tabellenattribut-/Legacy-Pokalfallback-Grenzen und geerbte Git-Historie bleiben ausdrücklich offengelegt. Details: [Installation](docs/installation-und-umstieg.md), [Prüfstand](docs/pruefstand.md), [Sicherheit](SECURITY.md).
 
-## Noch nicht veröffentlicht – gezielte Dienstreparatur
+## Historischer Zwischenstand – gezielte Dienstreparatur, seit 0.2.0 enthalten
+
+Die folgenden Angaben dokumentieren den damaligen lokalen Vor-Live-/Vor-Release-Stand; die Reparatur ist inzwischen in0.2.0 enthalten.
 
 - `refresh_team_data`, `diagnose_team` und `reload_config` korrekt an Home Assistant und dessen ServiceCall gebunden; Namen und fachlicher Umfang unverändert.
 - Zehn zusätzliche Regressionstestfälle und echte isolierte HA-2026.11.2-Dienstprüfungen einschließlich Wiederanlauf und Erhalt der Eintrags-/Entitätsidentitäten. API-/Cache-/Kartenverhalten nicht verändert.

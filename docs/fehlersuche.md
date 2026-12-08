@@ -44,16 +44,16 @@ Wenn 403 bleibt:
 | HTTP 200, aber kein JSON | Mögliche HTML-/Challenge-Antwort oder API-Änderung. Status 200 allein ist kein erfolgreicher Datenabruf. |
 | JSON ist kein Objekt oder `success: false` | Unbrauchbare API-Antwort; der Helfer meldet einen Fehler. |
 | „Keine Spiele“ bei erfolgreichem Abruf | Spielplan noch nicht veröffentlicht, falsche Mannschaft/Phase oder echte leere Daten möglich. |
-| Tabelle korrekt, Teamkarte ohne Rang | Bekannte Attributabweichung: Team-Sensor hat Rang im Zustand, Karte erwartet `position`. Siehe [Karten](dashboard-karten.md). |
+| Tabelle korrekt, Teamkarte ohne Rang | Seit0.2.0 Rang aus Sensorzustand; tatsächliche Entity und positiven ganzzahligen State, Kartenversion und Cache prüfen. Siehe [Karten](dashboard-karten.md). |
 | Fehlender Pokalspielplan | Teilnehmerermittlung ohne Tabelle hat noch einen Legacy-API-Fallback; nicht als vollständig unterstützt betrachten. |
-| „Live“ ohne Ereignisse | Zeitfenster ist aktiv; Anbieter liefert möglicherweise keinen Ticker. Logs auf echte Abruffehler prüfen. |
+| „Live“ ohne Ereignisse | Bestätigter Providerstatus und vorhandene Tickerereignisse sind unterschiedliche Daten. Cache-/Quellenfrische und Abruffehler prüfen. |
 
 ## Abfrageverhalten und Cachegrenzen
 
 | Einstellung/Cache | Wert und Wirkung |
 |---|---|
 | `update_interval` | Standard **3600 Sekunden**; Coordinator startet in diesem Takt |
-| `update_interval_live` | Standard **15 Sekunden**, sobald ein Team-/Vereinsupdate eine Partie im Zweistundenfenster erkennt |
+| `update_interval_live` | Standard **15 Sekunden**, sobald ein Team-/Vereinsupdate eine bestätigte laufende Partie erkennt |
 | Team-Spielplan-Cache | **3600 Sekunden**, je API-Client; dadurch können auch Ergebnisse trotz Live-Takt alt bleiben |
 | Ligentabellen-Cache | **3600 Sekunden** |
 | Teaminformationen-Cache | **21600 Sekunden** |
@@ -67,7 +67,7 @@ Die Caches gehören zum jeweiligen API-Client/Coordinator und sind nicht als ins
 
 ## Aktionen
 
-Quelle: `services.yaml` **und** die Registrierung in `__init__.py`. **Der unveröffentlichte Reparaturstand bindet die drei Handler korrekt an Home Assistant.** In der veröffentlichten Version `v0.1.0` besteht der alte Bindungsfehler weiterhin. Die Reparatur wurde isoliert unter HA 2026.11.2 über echte Dienstaufrufe und nach frischem Prozess geprüft; sie ist damit weder produktiv installiert noch veröffentlicht. Siehe [Prüfstand](pruefstand.md#unveröffentlichter-reparaturstand--23-november-2026).
+Quelle: `services.yaml` **und** die Registrierung in `__init__.py`. Seit **0.2.0** sind alle drei Handler korrekt an HA gebunden, nativ auch auf2026.12.0 mit echten Aufrufen und neuem Prozess geprüft. In der alten unveränderten0.1.0 besteht die Handlergrenze weiterhin. Aktueller [Prüfstand](pruefstand.md).
 
 | Aktion | Daten | Tatsächlicher Umfang/Grenze |
 |---|---|---|
@@ -96,7 +96,7 @@ Der Diagnosedownload eines Eintrags liefert laut `diagnostics.py`:
 - Coordinator-Erfolg, Intervall und letzte Exception;
 - je Team Zusammenfassung, Health, nächstes/letztes Spiel sowie bis zu fünf erste und fünf letzte Rohspiele.
 
-Ein Turniereintrag erhält dabei nicht dieselbe ausführliche Turnier-Zusammenfassung wie ein Team. Der Diagnosedownload ist kein vollständiger Netzwerk-Trace.
+Seit0.2.0 enthält auch der Turnierpfad eine Zusammenfassung; API-`data_freshness` bleibt unabhängig vom Coordinatorerfolg verfügbar. `last_validated_fetch_at` bezeichnet den vollständigen validierten Netzwerkabschluss, `data_age_seconds` monotones Alter, `last_read_source`/`last_outcome` den letzten Pfad/Ausgang. Cachetreffer erhöhen die Netzwerkerfolgszeit nicht. `processed_at` und Legacy-`fetched_at` sind Verarbeitungszeiten. Diagnosefehler enthalten neutrale Werte/Klassentypen statt Providerantwort-/Exceptionrepr-Texten; der Download bleibt bereinigungsbedürftig und kein vollständiger Netzwerk-Trace. [Frischevertrag](../DATENQUALITAET.md).
 
 Der Client protokolliert bei Fehlern unter anderem Endpunkt, Parameter, Status, Referer, gegebenenfalls `cf-ray` und einen begrenzten Antwortausschnitt. Gleiche Fehler werden je Endpunkt zunächst auf WARNING, Wiederholungen auf DEBUG ausgegeben; Erholung wird auf INFO gemeldet. Bekannte Tokenwerte werden vor dem Kürzen der Ausschnitte redigiert. **Das ersetzt keine eigene Prüfung vor dem Teilen.**
 

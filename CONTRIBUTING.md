@@ -29,7 +29,7 @@ Die [Entwicklungsanleitung](docs/entwicklung.md) beschreibt Python 3.13+, virtue
 
 1. Kleine, klar abgegrenzte Änderung auf einem eigenen Branch vorbereiten.
 2. Für einen reproduzierbaren Fehler möglichst zuerst einen fehlschlagenden Regressionstest schreiben.
-3. `python -m pytest -q` in der dokumentierten Umgebung sowie für die JS-Regressionen `node --test tests/test_card_security.js` ausführen; tatsächliche Ergebnisse mit Python-/Node-Version und Datum angeben.
+3. `python -m pytest -q tests contract_tests` in der dokumentierten Stubumgebung sowie `node --test tests/test_*.js` ausführen; tatsächliche Ergebnisse mit Python-/Node-Version und Datum angeben.
 4. Betroffene Dateien gezielt linten und neue Verstöße beseitigen. Keine großen, fachfremden Formatierungsänderungen verstecken.
 5. Bei Änderungen an Flows, Attributen, Karten oder Aktionen die Dokumentation und gegebenenfalls den Entwicklungsabschnitt des Changelogs aktualisieren.
 6. Migrationsrisiken ausdrücklich nennen: Domain `handballnet`, Config-Entries, Unique IDs und Dashboard-/Automationsverweise sind Teil des Vertrags.
@@ -46,6 +46,6 @@ Die Tests mit HA-Stubs sind **keine echten Home-Assistant-Integrationstests**. E
 
 ## Pull-Request-Beschreibung
 
-Kurz nennen: Problem, Änderung, Kompatibilitäts-/Migrationsfolgen, tatsächlich ausgeführte Tests und offene Prüfungen. Versions- oder Releasebehauptungen nur dann machen, wenn das entsprechende Artefakt und die Abnahme vorliegen. Die reguläre Fork-Version ist `0.1.0` mit Release-Tag `v0.1.0`; `main` kann danach weitere Entwicklung enthalten. Ein Original→Fork-Quellenwechsel ist noch nicht praktisch abgenommen.
+Kurz nennen: Problem, Änderung, Kompatibilitäts-/Migrationsfolgen, tatsächlich ausgeführte Tests und offene Prüfungen. Versions- oder Releasebehauptungen nur dann machen, wenn das entsprechende Artefakt und die Abnahme vorliegen. Die reguläre Fork-Version ist `0.2.0` mit Release-Tag `v0.2.0`; `main` kann danach weitere Entwicklung enthalten. Ein Original→Fork-Quellenwechsel ist noch nicht praktisch abgenommen.
 
 Es gibt keine garantierte Reaktions- oder Supportzeit. Sponsoring des Originals ist keine Supportzusage dieses Forks.

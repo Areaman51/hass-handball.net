@@ -1,6 +1,5 @@
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.core import HomeAssistant
-from datetime import datetime, timezone
 from .const import (
     DOMAIN,
     CONF_ENTITY_TYPE,
@@ -9,6 +8,7 @@ from .const import (
     ENTITY_TYPE_CLUB,
 )
 from .coordinator import HandballDataUpdateCoordinator
+from .match_status import is_live_match
 from .device_helpers import async_ensure_club_device
 from .sensors.team.base_sensor import HandballBaseSensor
 
@@ -61,14 +61,7 @@ class HandballTeamLiveBinarySensor(HandballBaseSensor, BinarySensorEntity):
 
     @property
     def is_on(self) -> bool:
-        now_ts = datetime.now(timezone.utc).timestamp()
-        matches = self._get_team_bucket().get("matches", [])
-        return any(
-            match.get("startsAt", 0) / 1000
-            <= now_ts
-            <= match.get("startsAt", 0) / 1000 + 7200
-            for match in matches
-        )
+        return any(is_live_match(match) for match in self._get_team_bucket().get("matches", []))
 
     @property
     def extra_state_attributes(self):

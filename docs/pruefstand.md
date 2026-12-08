@@ -1,8 +1,27 @@
-# Prüfstand 0.1.0
+# Prüfstand0.2.0
+
+Stand: **8. Dezember2026**. Der Runtimeumfang umfasst Diensthandlerreparatur, Teamkartenrang, optionales `appearance: screenshot` sowie Datenfrische/konservativen Spielstatus. Gegenüber dem live abgenommenen Code ändert die Versionierung nur `manifest.json`; keine neue Produktfunktion durch die Veröffentlichung.
+
+## Aktuelle Nachweise und Grenzen
+
+- Gebundener Laufzeitkandidat:426Python-Stub-/Loopbackfälle jePython3.13/3.14 und214Nodefälle. Die Versions-/Changelogregression wurde beim Versionswechsel zunächst rot ausgeführt. Finale Veröffentlichungstests müssen aus dem exakt gestagten Export stammen, nicht aus einem verschmutzten Arbeitsbaum.
+- Echte native **HA2026.12.0/Frontend20261125.4**:40/40Kriterien im Erstlauf und40/40in einem neuen Prozess; öffentliche Team-/Vereins-/Turnierflows,2Einträge/29verfügbareEntitäten, Kalender, automatische Kartenrouten, drei Dienste jeHTTP200 und erhaltener Folgezustand/Identitäten. Öffentliche Daten regulär geladen; zusätzliche Status-/Fehlerfälle nur in der isolierten Fixture.
+- Unabhängige Reviews der Dienst-/Rang-/Optik-/Datenqualitätsumfänge angenommen; unveränderte Runtimebytes tragen diese Reviewbindung weiter. Ein begrenzter Nachreview ist kein vollständiger Sicherheits-/Abhängigkeits-/Historienaudit. Zwei bewusst ausgenommene Zusatzproben für zeitbasierten Health-Spielzähler und Statistik-Zwischenstände blieben rot, nicht als grün/übersprungen umgedeutet.
+- Native Frontendmatrix mit Istkarten-/States-Replik: drei Karten auf320/390/1100px, neun Fälle. Teamkarte und Spielplan rendern, Rang und optionale Screenshotoptik erhalten. Tabelle bei320/390px rechts abgeschnitten, bei1100px vollständig. Panelbasierte Nachbildung, nicht sämtliche Originaldashboard-/Companion-Konfigurationen.
+- Gezielter Liveeinbau am08.12. nach geprüfter Integrations-/Objektsicherung mit genau einem beobachteten Core-Neustart:25/25lesende Kriterien,2geladeneEinträge/29verfügbareEntitäten,57Sollquellen, Optionen, Registrymetadaten,5Dashboards und Logos erhalten. Produktive validierte Abrufabschlüsse nach Neustart beobachtet. Keine zusätzlichen produktiven Refresh-/Diagnose-/Reloadtests.
+- Kurze Nutzer-Funktionskontrolle nach dem Backendeinbau bestätigt Teamkarte, Tabelle und Spielplan. Die abgenommene Teamkartenoptik wurde bei diesem Backendupdate nicht geändert.
+- Offen: mobile Tabellenbeschneidung, gemischter Rangslot-/Teamvertrag, Health-Zeitcounter/Statistik-Zwischenstandsheuristik, unbewiesene Absagecodes, Saisonwechsel und vollständige Original→Fork-Migration. Caches bleiben aktiv; Frischezeit ist kein Provideränderungszeitpunkt.
+- Dokumentierte Mindestversion bleibt2026.11.0, kein Test jeder Patchversion. Der native Sourcecopytest beweist keine neue Marketplace-Installation dieses Tags. Historische Installerprüfungen früherer Releases gelten nur für jene Tags. Release-Asset-/Remote-CI-Nachweise sind am aktuellen Tag separat zurückzulesen; lokale pytest/Node-Läufe sind keine GitHub-CI.
+
+## Historischer Prüfstand0.1.0
 
 Stand: **16. November 2026**. Version **0.1.0**, Release-Tag **v0.1.0**. Enthalten sind Sicherheits-/API-Basis, individuelle Logoquellen, zentrale Logo-Verwaltung, größere Nächstes-Spiel-Logos und die live abgenommene Härtung. Die Versionsanhebung ändert keinen Python-/Kartencode, sondern Manifest, eine Versionsregression und Dokumentation. Im Releasekandidaten lokal **393 Stub-Python-Tests** erfolgreich; die neue Versions-/Changelog-Regression wurde zunächst rot und nach der Metadatenänderung grün ausgeführt. Das ist keine vollständige Funktions-/Versionsmatrix oder Original→Fork-Migrationsabnahme. Veröffentlichtes Tag, Asset und abschließender Tag-Installationsnachweis gehören jeweils zum [GitHub-Release](https://github.com/Areaman51/hass-handball.net/releases/tag/v0.1.0), nicht zu einer pauschalen Aussage über jeden späteren Main-Commit.
 
-## Unveröffentlichter Reparaturstand – 23. November 2026
+<a id="unveröffentlichter-reparaturstand--23-november-2026"></a>
+
+## Historischer unveröffentlichter Reparaturstand – 23. November2026
+
+Die folgenden Angaben sind der damalige Vor-Live-/Vor-Release-Zustand; Dienstreparatur und Teamkartenrang sind inzwischen in0.2.0 enthalten. Die historischen Grenzen widersprechen nicht dem aktuellen Prüfstand oben.
 
 Gezielte lokale Korrektur ausschließlich der drei Aktionshandlerbindungen in `__init__.py`, ausgehend von `v0.1.0`. Kein Versionsbump, keine Änderung an API, Caches, Entitätsnamen, Optionen oder Karten. **Nicht produktiv eingebaut und nicht veröffentlicht.** Die Versionsanzeige allein unterscheidet den Kandidaten daher nicht vom bisherigen Release.
 

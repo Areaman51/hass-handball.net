@@ -2,6 +2,7 @@ from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from datetime import datetime, timedelta, timezone
 import re
 from ..const import DOMAIN
+from ..match_status import is_live_match
 from ..device_helpers import via_device_fields
 
 class HandballBaseCalendar(CalendarEntity):
@@ -106,7 +107,7 @@ class HandballBaseCalendar(CalendarEntity):
             if not (start_date <= start <= end_date):
                 continue
 
-            is_live = start <= now <= end
+            is_live = is_live_match(match) and start <= now <= end
             event = self._create_calendar_event(
                 match,
                 is_live=is_live,
@@ -148,7 +149,7 @@ class HandballBaseCalendar(CalendarEntity):
 
             start, end = match_window
             if start <= now <= end:
-                return self._create_calendar_event(match, is_live=True, start=start, end=end)
+                return self._create_calendar_event(match, is_live=is_live_match(match), start=start, end=end)
 
             if start > now and (next_start is None or start < next_start):
                 next_match = match

@@ -51,7 +51,7 @@ Der native Optionsdialog trennt **Abfrageintervalle** und **Logos verwalten**. D
 
 Die zentrale Logo-Verwaltung gilt für bekannte oder manuell benannte Mannschaften über alle Handball.net-Einträge hinweg. Sie unterstützt Bildadresse, geprüften Upload und bestätigtes Entfernen der zentralen Ausnahme. Dabei werden keine Abfrageintervalle geändert und keine externen Daten neu geladen. Siehe [Vereinslogos verwalten](vereinslogos.md).
 
-Der Code registriert derzeit keinen eigenen Options-Update-Listener zum automatischen Neuaufbau des Coordinators. Nach **Intervalländerungen** den Eintrag daher bei Bedarf über Home Assistant neu laden. Das ist nicht nötig für Logoänderungen: Die relevanten Sensoren abonnieren deren gemeinsamen Manager und aktualisieren ihre Logoattribute unmittelbar. Im unveröffentlichten Reparaturstand kann `handballnet.reload_config` alle Handball.net-Einträge nacheinander neu laden; die veröffentlichte `v0.1.0` enthält noch die alte Handler-Inkonsistenz. Siehe [Fehlersuche](fehlersuche.md#aktionen).
+Der Code registriert derzeit keinen eigenen Options-Update-Listener zum automatischen Neuaufbau des Coordinators. Nach **Intervalländerungen** den Eintrag daher bei Bedarf über Home Assistant neu laden. Das ist nicht nötig für Logoänderungen: Die relevanten Sensoren abonnieren deren gemeinsamen Manager und aktualisieren ihre Logoattribute unmittelbar. Seit0.2.0 ist auch `handballnet.reload_config` korrekt gebunden und kann alle Einträge nacheinander neu laden; im alten0.1.0 bestand die Handler-Inkonsistenz. [Fehlersuche](fehlersuche.md#aktionen).
 
 ## Neukonfiguration
 
