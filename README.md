@@ -8,8 +8,8 @@ Spielpläne, Tabellen, Mannschaften und Kalender von **handball.net** in Home As
 
 Dieser Fork führt Verbesserungen aus der PR-88-Historie, zusätzliche Reparaturen am API-Zugriff und Sicherheits-/Robustheitskorrekturen zusammen. Der öffentliche Source-Stand ist dadurch nicht vollständig bytegleich mit einer unverändert weiterlaufenden HA-Installation; eine Prüfung des Ausgangsstands belegt keine Ausrollung dieser zusätzlichen Änderungen. Er ist ein eigenständiges Community-Angebot, keine offizielle Integration von handball.net oder Home Assistant. Damit ist **keine Aussage über eine Aufgabe des Originalprojekts** verbunden. Zusammenarbeit mit dem Originalprojekt und anderen Beitragenden ist ausdrücklich willkommen.
 
-> **Version `0.1.0` – erstes reguläres Community-Fork-Release:** [Release `v0.1.0`](https://github.com/Areaman51/hass-handball.net/releases/tag/v0.1.0).
-> Die vorher live abgenommene Härtung und die drei Karten sind enthalten. Das ist keine Garantie einer vollständigen Funktions-/Versionsmatrix. Insbesondere ist der Wechsel einer vorhandenen Originalinstallation zum Fork **noch nicht praktisch getestet**. Vor einem Umstieg unbedingt [Backup, Umstieg und Rollback](docs/installation-und-umstieg.md) lesen. Bestehende Home-Assistant-Konfigurationseinträge **nicht löschen**.
+> **Version `0.2.0` – Datenfrische, bestätigter Spielstatus und Teamkartenreparatur:** [Release `v0.2.0`](https://github.com/Areaman51/hass-handball.net/releases/tag/v0.2.0).
+> Der Laufzeitstand ist nativ auf HA2026.12.0 sowie nach gezieltem Liveeinbau technisch und in einer kurzen Nutzer-Funktionskontrolle geprüft. Das ist keine vollständige Funktions-/Versionsmatrix oder Abnahme einer Original→Fork-Migration. Vor einem Umstieg [Backup, Umstieg und Rollback](docs/installation-und-umstieg.md) lesen. Bestehende Konfigurationseinträge **nicht löschen**.
 
 [English summary](docs/README.en.md) · [Änderungen](CHANGELOG.md) · [Mitmachen](CONTRIBUTING.md) · [Sicherheit und historische Daten](SECURITY.md)
 
@@ -35,12 +35,14 @@ Dieser Fork führt Verbesserungen aus der PR-88-Historie, zusätzliche Reparatur
 - Mitgelieferte Karten: `handball-team-card`, `handball-tournament-table-card`, `handball-schedule-card`.
 - Eigene Vereinsbilder zentral über **Optionen → Logos verwalten** auswählen, hochladen oder per Bildadresse hinterlegen; [Anleitung und Datenschutz](docs/vereinslogos.md). Individuelle `logo_overrides` je Karte bleiben als Ausnahme erhalten.
 - API-Fehler protokollieren und Diagnosedaten zum Prüfen bereitstellen.
+- Tatsächliche validierte Abrufzeiten, Cachetreffer und monotones Datenalter getrennt in Diagnose/Health ausweisen; [Frische- und Statusvertrag](DATENQUALITAET.md).
+- Rangdarstellung mit dem regulären Team-Tabellenplatzsensor und optionaler Screenshotoptik (`appearance: screenshot`) der Teamkarte.
 
-Die Daten kommen von einem externen Dienst. Vollständigkeit, Verfügbarkeit und Live-Aktualität sind nicht garantiert. „Live“ wird überwiegend aus einem **Zweistundenfenster ab angesetztem Spielbeginn** abgeleitet, nicht aus einem bestätigten Spielstatus. API-Caches begrenzen die tatsächliche Aktualität. Pokale ohne Tabelle sind eingeschränkt, weil ein Teilnehmer-Fallback noch die alte API verwendet. Weitere Einschränkungen stehen in der [Entitätenreferenz](docs/entitaeten.md) und der [Kartenanleitung](docs/dashboard-karten.md).
+Die Daten kommen von einem externen Dienst. Vollständigkeit, Verfügbarkeit und Live-Aktualität sind nicht garantiert. **LIVE verlangt bestätigte Providerflags**, nicht nur einen vergangenen Anwurf; unbelegte Status-/Absagecodes bleiben unbekannt. Caches begrenzen weiterhin die Aktualität. Offen bleiben mobile Tabellenbeschneidung, der widersprüchliche Rangslot-/Teamvertrag, zeitbasierte Health-Spielzähler, Zwischenstandsheuristiken der Statistik und ein Legacy-Pokal-Teilnehmerfallback. Details: [Datenqualität](DATENQUALITAET.md), [Entitäten](docs/entitaeten.md), [Karten](docs/dashboard-karten.md).
 
 ## Installation
 
-Voraussetzungen: eine gesicherte Home-Assistant-Installation und ausgehender HTTPS-Zugriff auf handball.net. `hacs.json` nennt Home Assistant **2026.11.0** als Mindestversion; gezielte native Prüfungen erfolgten auf **2026.11.1**, keine Zusage einer vollständig getesteten Kompatibilitätsmatrix.
+Voraussetzungen: eine gesicherte Home-Assistant-Installation und ausgehender HTTPS-Zugriff auf handball.net. `hacs.json` nennt Home Assistant **2026.11.0** als Mindestversion; der aktuelle Laufzeitstand wurde gezielt nativ auf **2026.12.0** geprüft, nicht auf jeder Version dazwischen.
 
 <a id="marketplace-als-benutzerdefiniertes-repository--migration-noch-ungetestet"></a>
 
@@ -53,13 +55,13 @@ Voraussetzungen: eine gesicherte Home-Assistant-Installation und ausgehender HTT
 1. Den Button öffnen und die eigene Home-Assistant-Instanz auswählen. Alternativ **Einstellungen → Marketplace → Aus Link hinzufügen** öffnen; die Bezeichnung kann je nach Sprache leicht abweichen.
 2. Als Repository `https://github.com/Areaman51/hass-handball.net` angeben und **Integration** wählen, falls nach einer Kategorie gefragt wird. Das ist die Quelle des Forks, nicht das Originalrepository.
 3. Falls nötig die Marketplace-Warnung bestätigen und die angebotene **GitHub-Verbindung** herstellen. Diese Verbindung gehört zu deiner HA-Instanz; kein persönlicher Token wird in dieser Integration eingetragen.
-4. Quelle hinzufügen, ihre Repositoryseite öffnen und **Installieren** wählen; für diesen Stand die reguläre Version **`v0.1.0`** verwenden. Der Marketplace übernimmt Download und Dateiablage.
+4. Quelle hinzufügen, ihre Repositoryseite öffnen und **Installieren** wählen; für diesen Stand die reguläre Version **`v0.2.0`** verwenden. Der Marketplace übernimmt Download und Dateiablage.
 5. Falls Home Assistant einen Neustart verlangt, diesen über die Oberfläche durchführen. Nach einem Integrationsupdate HA neu starten und den Browser beziehungsweise die Companion-App neu laden.
 6. Bei einer **Neuinstallation** über **Einstellungen → Geräte & Dienste → Integration hinzufügen → Handball.net** ein Team, einen Verein oder eine Liga einrichten; siehe [Neueinrichtung](#neueinrichtung). Vorhandene Einträge bei einem Quellenwechsel nicht erneut anlegen.
 
 **Die drei Dashboard-Karten kommen mit.** Die Integration stellt deren JavaScript beim Laden automatisch bereit. Kein separates Frontend-Repository und kein händischer Eintrag unter Dashboard-Ressourcen ist erforderlich. Die gewünschte Karte und ihre Entitäten müssen anschließend im eigenen Dashboard ausgewählt beziehungsweise konfiguriert werden; das ist Einrichtung, keine zusätzliche Installation. Beispiele stehen unter [Dashboard-Karten](#dashboard-karten).
 
-Für einen reproduzierbaren Stand **`v0.1.0`** statt des beweglichen Entwicklungsbranches `main` wählen. Tag und Manifest führen dieselbe Version (`v0.1.0` / `0.1.0`). `zip_release: false` bleibt bewusst erhalten: der Marketplace installiert die Quelldateien dieses Tags; das zusätzlich veröffentlichte `handballnet.zip` ist dafür nicht erforderlich. Hinweise zu GitHub-Verbindung und Versionen: [offizielle Marketplace-Anleitung](https://www.home-assistant.io/integrations/marketplace/) und [Releases](https://contributors.home-assistant.io/marketplace/guides/releases/). Die genaue praktische Testgrenze wird im [Prüfstand](docs/pruefstand.md) dokumentiert; ein erfolgreicher nativer Installeraufruf ist nicht automatisch eine vollständige Browser- oder Quellenmigrationsabnahme.
+Für einen reproduzierbaren Stand **`v0.2.0`** statt des beweglichen Entwicklungsbranches `main` wählen. Tag und Manifest führen dieselbe Version (`v0.2.0` / `0.2.0`). `zip_release: false` bleibt bewusst erhalten: der Marketplace installiert die Quelldateien dieses Tags; das zusätzliche `handballnet.zip` ist dafür nicht erforderlich. Hinweise: [offizielle Marketplace-Anleitung](https://www.home-assistant.io/integrations/marketplace/) und [Releases](https://contributors.home-assistant.io/marketplace/guides/releases/). Die historischen Installerprüfungen früherer Tags sind kein neuer Nachweis für dieses Tag; aktuelle Grenzen stehen im [Prüfstand](docs/pruefstand.md).
 
 **Bestehendes Original nicht parallel installieren oder löschen.** Original und Fork nutzen dieselbe Domain `handballnet`. Der kontrollierte Wechsel einer schon verwalteten Originalinstallation ist separat abzunehmen und bislang nicht praktisch getestet. Insbesondere nicht „Integration löschen“ oder „Löschen und deinstallieren“ wählen, um den Fork freizuschalten. Erst [Backup, Quellenwechsel und Rückweg](docs/installation-und-umstieg.md) lesen.
 
@@ -151,7 +153,7 @@ title: Beispielliga
 highlight_team: SG Beispielstadt
 ```
 
-**Bekannte Einschränkung der Teamkarte:** `table_position_entity` ist ein echter Konfigurationsschlüssel, die Karte erwartet aber ein Attribut `position`. Der normale Team-Tabellenplatzsensor liefert den Rang nur als Zustand, nicht als solches Attribut. Damit bleibt dieser Kartenabschnitt derzeit leer. Ein vorhandener Turnier-Positionssensor liefert das benötigte Attribut; die [Kartenanleitung](docs/dashboard-karten.md) zeigt beide Fälle und die Ressourcen-Fehlersuche. Auch Vorschaudaten sind kein Funktionsnachweis.
+`table_position_entity` liest den Rang jetzt aus dem tatsächlichen Sensorzustand. Ein Attributfallback greift nur bei fehlendem State, nicht bei `unknown` oder `unavailable`. Für die optionale weiße/türkise Kartenoptik `appearance: screenshot` ergänzen; ohne Angabe bleibt das HA-Theme maßgeblich. Beispiele und offene mobile Tabellen-/Rangslotgrenzen: [Kartenanleitung](docs/dashboard-karten.md). Vorschaudaten bleiben kein Funktionsnachweis.
 
 ### Vereinslogos austauschen
 
@@ -179,7 +181,7 @@ Bei Fehlern:
 - [Dashboard-Karten und YAML-Referenz](docs/dashboard-karten.md)
 - [Fehlersuche, Diagnose und Caches](docs/fehlersuche.md)
 - [Entwicklung und Testgrenzen](docs/entwicklung.md)
-- [Prüfstand: 61 Python- und 55 Node-Tests, echte API-Abfragen](docs/pruefstand.md)
+- [Prüfstand: Stub-/Node-Regressionen, native HA-Prüfungen und Live-Abnahme getrennt](docs/pruefstand.md)
 - [English summary](docs/README.en.md)
 
 Entwicklung mit **Python 3.13 oder neuer**, isolierter virtueller Umgebung und `requirements-test.txt`. Die pytest-Suite verwendet bei fehlendem Home Assistant **HA-Stubs**; sie ersetzt keine Integrationstests in einer echten HA-Instanz, keine Browserprüfung und keine HACS-Umstiegsprüfung. Die Python-Regressionssuite und ergänzende Node-Tests werden lokal ausgeführt; ein erfolgreicher echter API-Smoke betraf ausgewählte Datenpfade. Eine abschließende Testzahl beziehungsweise Abnahme ist stets an den konkret geprüften Commit gebunden. Die vorhandenen GitHub-Workflows führen pytest/Node derzeit nicht aus. Details und reproduzierbare Befehle stehen in der [Entwicklungsdokumentation](docs/entwicklung.md).

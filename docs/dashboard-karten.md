@@ -17,7 +17,7 @@ Sie bindet die vorhandenen Dateien selbst über `add_extra_js_url` ein, mit eine
 Wenn „Custom element doesn't exist“ erscheint, zunächst Backend-Setup, vorhandene JS-Datei, Browser-Netzwerkfehler und Cache prüfen. Nur wenn die automatische Einbindung nicht funktioniert, die benötigte URL gezielt als Dashboard-Ressource vom Typ **JavaScript-Modul** testen. Beispielsweise für die Teamkarte:
 
 ```yaml
-url: /handballnet/handball-team-card.js?v=0.1.0
+url: /handballnet/handball-team-card.js?v=0.2.0
 type: module
 ```
 
@@ -31,7 +31,8 @@ Das ist eine **Ressourcendefinition**, keine Karte und keine Integrationskonfigu
 | `title` | nein | Überschreibt den abgeleiteten Namen; besonders bei Auswärtsspielen sinnvoll |
 | `next_match_entity` | mindestens eines der drei Entitätsfelder | Nächstes-Spiel-Sensor mit `home_team`/`away_team` als Objekten |
 | `live_ticker_entity` | siehe oben | Live-Ticker-Sensor, **nicht** Live-Binärsensor oder Live-Events-Sensor |
-| `table_position_entity` | siehe oben | Sensor mit Rang im Attribut `position` und Tabellenstatistik |
+| `table_position_entity` | siehe oben | Sensor mit Rang als positivem ganzzahligem Zustand und Tabellenstatistik; Legacy-Attributfallback nur bei fehlendem State |
+| `appearance` | nein | `theme` (Standard) oder lokal weiße/türkise Screenshotoptik mit `screenshot`; äußeres HA-Theme unverändert |
 | `logo_overrides` | nein | Eigene Bildadressen je Mannschaft; siehe gemeinsamen Abschnitt unten |
 
 Ein Minimalbeispiel, das den normalen Team-Sensor nutzt:
@@ -51,20 +52,21 @@ next_match_entity: sensor.sg_beispielstadt_naechstes_spiel
 live_ticker_entity: sensor.sg_beispielstadt_live_ticker
 ```
 
-Der Live-Bereich wird nur bei Sensorzustand **`Live`** und gefülltem `live_matches` gerendert. Fehlende Ergebnisse erscheinen als Platzhalter. Das Erkennungsfenster ist keine Bestätigung, dass der Anbieter tatsächlich Live-Ereignisse liefert.
+Der Live-Bereich wird nur bei Sensorzustand **`Live`** und gefülltem `live_matches` gerendert. Der Backendstatus verlangt seit0.2.0 bestätigte Providerflags; Cache und Abrufintervall begrenzen weiterhin die Aktualität. Fehlende Ergebnisse erscheinen als Platzhalter.
 
-### Bekannte Rang-Inkompatibilität
+### Rangdarstellung und optionale Screenshotoptik
 
-Die Karte prüft `attributes.position`. Der reguläre Team-Tabellenplatzsensor stellt den Rang derzeit **nur als Zustand** bereit; dieses Attribut fehlt. Daher ist folgende Zuweisung syntaktisch zulässig, zeigt mit dem aktuellen Sensor aber **keinen Tabellenabschnitt**:
+Die Karte liest den Rang primär aus dem tatsächlichen Sensorzustand. Der reguläre Team-Tabellenplatzsensor funktioniert damit direkt. Nur bei `null`/fehlendem State ist ein enger Fallback auf `attributes.position` zulässig; `unknown`, `unavailable`,0,negative oder ungültige Werte werden nicht als Rang ausgegeben. Beispiel:
 
 ```yaml
 type: custom:handball-team-card
 title: SG Beispielstadt
 next_match_entity: sensor.sg_beispielstadt_naechstes_spiel
 table_position_entity: sensor.sg_beispielstadt_tabellenplatz
+appearance: screenshot
 ```
 
-Wenn zusätzlich ein Turnier eingerichtet wurde, liefert dessen **zum gewünschten Team gehörender Positionssensor** `position` tatsächlich als Attribut:
+Ohne `appearance` gilt `theme`; `screenshot` beeinflusst nur diese Karte. Eine zusätzliche Turniereinrichtung ist für die Rangdarstellung nicht erforderlich. Ein vorhandener **inhaltlich passender Positionssensor** kann ebenfalls genutzt werden:
 
 ```yaml
 type: custom:handball-team-card
@@ -75,6 +77,8 @@ table_position_entity: sensor.beispielliga_platz_3
 ```
 
 `platz_3` ist nur ein fiktives Beispiel. Den Sensor anhand von `team_name`/`team_id` prüfen: Der anfängliche Positionsname ist nicht zwingend dauerhaft ein Rang-Slot. Keine fremde Mannschaft allein wegen des passenden aktuellen Rangnamens auswählen.
+
+**Offener Rangslotvertrag:** Während eines Laufs folgen Positionssensoren einer gespeicherten Mannschaft, ihre Namen/Unique-IDs beruhen aber auf dem anfänglichen Rang. Beim erneuten Setup kann dieselbe Positionsidentität einer anderen Mannschaft zugeordnet werden. Dieser Release benennt keine IDs um und behebt den Vertrag nicht. Nicht einfach einen Platzsensor dauerhaft nach der aktuellen Mannschaft umbenennen.
 
 **Achtung Demo:** Wenn keine der konfigurierten Entitäten existiert, kann die Teamkarte eingebaute Musterdaten anzeigen. Eine hübsche Vorschau beweist deshalb nicht, dass die Einrichtung funktioniert. Entitäten immer unter den HA-Zuständen prüfen.
 
@@ -100,6 +104,8 @@ show_logo: true
 | `debug` | Optional `true`; technische Zähler für Instanz, `hass`-Updates und DOM-Schreibvorgänge; keine API-Gesundheitsanzeige |
 
 Angezeigt werden Rang, Mannschaft, Spiele, Siege, Unentschieden, Niederlagen, Tore, Tordifferenz und Punkte. Auf-/Abstiegsmarkierungen erscheinen nur, wenn entsprechende Daten vorhanden sind; die aktuelle API-Normalisierung setzt sie nicht verlässlich. Beim speziellen Stub-Entitätsnamen der Kartenvorschau gibt es ebenfalls Musterdaten.
+
+**Bekannte mobile Einschränkung:** Bei schmalen Karten kann die intrinsische Tabellenbreite den sichtbaren Bereich überschreiten und rechts abgeschnitten werden. In der nativen2026.12.0-Replik bei320/390px bestätigt; kein neuer Scrollfix in0.2.0. Eine breitere Dashboardplatzierung ist ein möglicher vorübergehender Ausweg, aber keine Reparatur.
 
 ## `handball-schedule-card`
 

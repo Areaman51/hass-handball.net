@@ -22,10 +22,10 @@ Ein Einzelteam erhält die folgenden neun Sensoren, einen Binärsensor und einen
 
 ### Unterschiede der Spielansichten
 
-- **Nächstes Spiel** sucht strikt nach einem Start in der Zukunft. Eine bereits angepfiffene Begegnung ist dort nicht mehr das nächste Spiel.
+- **Nächstes Spiel** sucht strikt nach einem Start in der Zukunft und schließt kanonisch bestätigte Abschlüsse aus. Eine bereits angepfiffene Begegnung ist dort nicht mehr das nächste Spiel.
 - **Heimspiel/Auswärtsspiel** halten die erste passende Begegnung bis zwei Stunden nach ihrem Beginn sichtbar. Sie sind keine Gesamtzählung aller Heim- oder Auswärtsspiele.
-- **Alle Spiele** enthält unter `upcoming_matches` höchstens fünf künftige Roh-Spielobjekte und unter `recent_matches` höchstens fünf mit `state: Post`. Der Sensor stellt **nicht** den gesamten Spielplan als Attribut bereit.
-- `last_match` ist die letzte Begegnung mit Startzeit bis jetzt. Sie muss nicht bereits beendet sein und muss noch kein Ergebnis besitzen.
+- **Alle Spiele** enthält unter `upcoming_matches` höchstens fünf künftige, nicht bestätigt beendete Roh-Spielobjekte und unter `recent_matches` höchstens fünf bestätigt beendete Spiele mit vergangenem Start. Ein unbekannter kanonischer Status wird nicht durch `state: Post` überstimmt. Der Sensor stellt **nicht** den gesamten Spielplan als Attribut bereit.
+- `last_match` verlangt einen bestätigten Abschluss und eine Startzeit bis jetzt. Ein absichtlich fehlender Coordinatorwert wird nicht durch zeitbasierte Utils-Fallbacks wieder aufgefüllt.
 
 ### Spielobjekte und Zeitformate
 
@@ -54,9 +54,15 @@ Als beendet zählt der Code entweder `state == Post` **oder** zwei vorhandene To
 
 `degraded` und `unhealthy` stehen zwar in den Konstanten, werden durch die hier dokumentierte Health-Berechnung nicht regulär erzeugt. Bei gescheitertem Coordinator-Update können Coordinator-Sensoren stattdessen **`unavailable`** sein. Ein früherer gespeicherter Health-Wert ist dann kein Beleg für einen erfolgreichen neuen Abruf.
 
+### Quellenfrische und Diagnose
+
+Health-`data_freshness` und Diagnose-`api.data_freshness` trennen vollständigen validierten Abruf, Cachetreffer, Fehler und monotones Datenalter. `cache_present` bedeutet vorhanden, nicht TTL-frisch. Cachetreffer erneuern keine Netzwerk-Erfolgszeit. `processed_at` und das kompatibel erhaltene `fetched_at` messen Verarbeitung, keine Netzwerkfrische. Nach Neustart oder Verdrängung aus der begrenzten Historie ist eine frühere Erfolgszeit unbekannt.
+
+Diagnoseexporte enthalten für fehlgeschlagene Endpunkte nur einen neutralen Fehlerhinweis und für `last_exception` den Klassentyp statt Exceptiontext oder Providerantwort. Die Health-Zähler für bereits angepfiffene Spiele bleiben zeitbasiert; die Statistikheuristik oben wird durch dieses begrenzte Inkrement nicht korrigiert. Details und verbleibende Statuskataloggrenzen: [Datenqualität](../DATENQUALITAET.md).
+
 ### Live-Binärsensor
 
-**Live** ist `on`, wenn eine Partie zeitlich zwischen geplantem Start und zwei Stunden danach liegt. Attribute: `team_id`, `matches_count`. Der Binärsensor prüft keine bestätigte Live-Meldung und schließt verschobene oder bereits beendete Spiele nicht anhand des Status aus. Er ist deshalb nur bedingt als Automationsauslöser geeignet.
+**Live** ist `on`, wenn der kanonische Anbieterstatus eine laufende Partie bestätigt. Ein bestätigter Abschluss hat Vorrang; unbekannte Codes oder ein bloßes Zweistundenfenster schalten nicht auf live. Attribute: `team_id`, `matches_count`. Die Aussage gilt für die zuletzt geladenen/gecachten Daten, nicht als Garantie für eine gerade neue Anbieterantwort.
 
 Der Live-Events-Sensor nutzt die **erste** als laufend erkannte Partie. Keine Ereignisse kann „kein laufendes Spiel“, „keine gelieferten Ereignisse“ oder eine Datenstörung bedeuten; Zustand und Protokoll zusammen betrachten.
 
@@ -123,7 +129,7 @@ Der Code leitet Ausscheiden aus ungleichen numerischen Torwerten ab und berücks
 Je Team ein Kalender **Spielplan**, pro Turnier ein eigener Kalender **Spielplan**. Ein Verein besitzt keinen zusätzlichen Sammelkalender; er bündelt mehrere Teamkalender.
 
 - Termine sind aus dem Coordinator-Spielplan abgeleitet, nicht manuell editierbar.
-- Titel: `Heimteam vs Auswärtsteam`, im Zeitfenster gegebenenfalls mit `(LIVE)`.
+- Titel: `Heimteam vs Auswärtsteam`; `(LIVE)` nur bei bestätigtem Anbieterstatus innerhalb des Terminfensters, nicht allein wegen der Anwurfzeit.
 - Start aus dem Spielzeitstempel, Ende **fest zwei Stunden später**; keine verbindliche tatsächliche Spieldauer.
 - Ort und Beschreibung enthalten die Halle, soweit vorhanden.
 - Der aktuelle Termin ist eine laufende Begegnung, sonst die nächste. Ohne künftige oder laufende Partie kann dieser Teil leer sein, obwohl ältere Termine im Kalender vorhanden sind.

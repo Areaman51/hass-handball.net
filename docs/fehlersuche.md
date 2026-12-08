@@ -44,16 +44,16 @@ Wenn 403 bleibt:
 | HTTP 200, aber kein JSON | Mögliche HTML-/Challenge-Antwort oder API-Änderung. Status 200 allein ist kein erfolgreicher Datenabruf. |
 | JSON ist kein Objekt oder `success: false` | Unbrauchbare API-Antwort; der Helfer meldet einen Fehler. |
 | „Keine Spiele“ bei erfolgreichem Abruf | Spielplan noch nicht veröffentlicht, falsche Mannschaft/Phase oder echte leere Daten möglich. |
-| Tabelle korrekt, Teamkarte ohne Rang | Bekannte Attributabweichung: Team-Sensor hat Rang im Zustand, Karte erwartet `position`. Siehe [Karten](dashboard-karten.md). |
+| Tabelle korrekt, Teamkarte ohne Rang | Seit0.2.0 Rang aus Sensorzustand; tatsächliche Entity und positiven ganzzahligen State, Kartenversion und Cache prüfen. Siehe [Karten](dashboard-karten.md). |
 | Fehlender Pokalspielplan | Teilnehmerermittlung ohne Tabelle hat noch einen Legacy-API-Fallback; nicht als vollständig unterstützt betrachten. |
-| „Live“ ohne Ereignisse | Zeitfenster ist aktiv; Anbieter liefert möglicherweise keinen Ticker. Logs auf echte Abruffehler prüfen. |
+| „Live“ ohne Ereignisse | Bestätigter Providerstatus und vorhandene Tickerereignisse sind unterschiedliche Daten. Cache-/Quellenfrische und Abruffehler prüfen. |
 
 ## Abfrageverhalten und Cachegrenzen
 
 | Einstellung/Cache | Wert und Wirkung |
 |---|---|
 | `update_interval` | Standard **3600 Sekunden**; Coordinator startet in diesem Takt |
-| `update_interval_live` | Standard **15 Sekunden**, sobald ein Team-/Vereinsupdate eine Partie im Zweistundenfenster erkennt |
+| `update_interval_live` | Standard **15 Sekunden**, sobald ein Team-/Vereinsupdate eine bestätigte laufende Partie erkennt |
 | Team-Spielplan-Cache | **3600 Sekunden**, je API-Client; dadurch können auch Ergebnisse trotz Live-Takt alt bleiben |
 | Ligentabellen-Cache | **3600 Sekunden** |
 | Teaminformationen-Cache | **21600 Sekunden** |
@@ -67,15 +67,15 @@ Die Caches gehören zum jeweiligen API-Client/Coordinator und sind nicht als ins
 
 ## Aktionen
 
-Quelle: `services.yaml` **und** die Registrierung in `__init__.py`. Eine deklarierte Aktion bedeutet nicht automatisch, dass ihr Handler fehlerfrei funktioniert.
+Quelle: `services.yaml` **und** die Registrierung in `__init__.py`. Seit **0.2.0** sind alle drei Handler korrekt an HA gebunden, nativ auch auf2026.12.0 mit echten Aufrufen und neuem Prozess geprüft. In der alten unveränderten0.1.0 besteht die Handlergrenze weiterhin. Aktueller [Prüfstand](pruefstand.md).
 
 | Aktion | Daten | Tatsächlicher Umfang/Grenze |
 |---|---|---|
 | `handballnet.refresh_team_data` | Pflichtfeld `team_id` als Text | Sucht den ersten Coordinator, in dessen geladenen `teams` das Team vorkommt, und fordert ein Update dieses **gesamten Eintrags** an. Kein gezielter Cache-Bypass; bei unbekanntem Team keine aussagekräftige Rückgabe. |
-| `handballnet.diagnose_team` | Pflichtfeld `team_id` als Text | Im YAML beschrieben, Handler ist derzeit aber nicht passend an `hass` und `ServiceCall` gebunden. Nicht als zuverlässig nutzbaren Diagnoseweg voraussetzen. |
-| `handballnet.reload_config` | keine Felder | Im Code deklariert/registriert, Handler erwartet jedoch ein HA-Objekt statt des beim Dienstaufruf übergebenen `ServiceCall`. Für einen verlässlichen Reload die HA-Eintragsoberfläche oder einen Neustart nutzen. |
+| `handballnet.diagnose_team` | Pflichtfeld `team_id` als Text | Ruft Teaminformation und Spielplan ab und schreibt eine Zusammenfassung auf INFO-Logniveau. Kein strukturierter Diagnosedownload und kein Rückgabedatenversprechen; API-Fehler werden nicht als Erfolg verschluckt. |
+| `handballnet.reload_config` | keine Felder | Lädt alle vorhandenen `handballnet`-Einträge über die native Config-Entry-API nacheinander neu. Das ist kein Core-Neustart; während des Neuladens sind die betreffenden Entitäten vorübergehend neu aufzubauen. |
 
-Auch `refresh_team_data` ist derzeit direkt mit einem zweiparametrigen Handler registriert und nicht an das HA-Objekt gebunden. Die oben beschriebene Logik ist die **implementierte Absicht**, keine erfolgreiche Ende-zu-Ende-Dienstabnahme. Bis zur Reparatur der Handlerbindung sind die nativen HA-Funktionen zum Neuladen und der Diagnosedownload vorzuziehen.
+Namen, Eingabefelder und fachlicher Umfang bleiben unverändert. Die Reparatur bindet ausschließlich das HA-Objekt und übergibt den nativen `ServiceCall` korrekt. Sie macht einen Refresh nicht zum Cache-Bypass. Bei einer unverändert installierten `v0.1.0` bis zum gezielten Update die nativen HA-Funktionen zum Neuladen und den Diagnosedownload verwenden.
 
 Die reale Form eines Refresh-Aufrufs im Aktions-YAML wäre:
 
@@ -85,7 +85,7 @@ data:
   team_id: "AKTUELLE_TEAM_ID_EINTRAGEN"
 ```
 
-Der Platzhalter muss durch die eigene aktuelle ID ersetzt werden. Wegen der genannten Handlergrenze ist dieses Beispiel **keine Zusage einer derzeit funktionierenden Aktion**. Als `team_id` wird eine Anbieter-ID erwartet, keine HA-Entitäts-ID wie `sensor.…`. Es gibt keine entsprechend implementierte `tournament_id`-Refresh-Aktion.
+Der Platzhalter muss durch die eigene aktuelle ID ersetzt werden. Der Aufruf setzt den reparierten Code voraus, nicht bloß die unveränderte Versionsanzeige `0.1.0`. Als `team_id` wird eine Anbieter-ID erwartet, keine HA-Entitäts-ID wie `sensor.…`. Es gibt keine entsprechend implementierte `tournament_id`-Refresh-Aktion.
 
 ## Diagnose und Datenschutz
 
@@ -96,7 +96,7 @@ Der Diagnosedownload eines Eintrags liefert laut `diagnostics.py`:
 - Coordinator-Erfolg, Intervall und letzte Exception;
 - je Team Zusammenfassung, Health, nächstes/letztes Spiel sowie bis zu fünf erste und fünf letzte Rohspiele.
 
-Ein Turniereintrag erhält dabei nicht dieselbe ausführliche Turnier-Zusammenfassung wie ein Team. Der Diagnosedownload ist kein vollständiger Netzwerk-Trace.
+Seit0.2.0 enthält auch der Turnierpfad eine Zusammenfassung; API-`data_freshness` bleibt unabhängig vom Coordinatorerfolg verfügbar. `last_validated_fetch_at` bezeichnet den vollständigen validierten Netzwerkabschluss, `data_age_seconds` monotones Alter, `last_read_source`/`last_outcome` den letzten Pfad/Ausgang. Cachetreffer erhöhen die Netzwerkerfolgszeit nicht. `processed_at` und Legacy-`fetched_at` sind Verarbeitungszeiten. Diagnosefehler enthalten neutrale Werte/Klassentypen statt Providerantwort-/Exceptionrepr-Texten; der Download bleibt bereinigungsbedürftig und kein vollständiger Netzwerk-Trace. [Frischevertrag](../DATENQUALITAET.md).
 
 Der Client protokolliert bei Fehlern unter anderem Endpunkt, Parameter, Status, Referer, gegebenenfalls `cf-ray` und einen begrenzten Antwortausschnitt. Gleiche Fehler werden je Endpunkt zunächst auf WARNING, Wiederholungen auf DEBUG ausgegeben; Erholung wird auf INFO gemeldet. Bekannte Tokenwerte werden vor dem Kürzen der Ausschnitte redigiert. **Das ersetzt keine eigene Prüfung vor dem Teilen.**
 

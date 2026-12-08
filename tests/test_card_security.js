@@ -76,10 +76,18 @@ function assertEscaped(html) {
 // Each test changes one untrusted value, so an unprotected sink cannot hide
 // behind an escaped value from another field in the same rendered card.
 for (const key of stats) {
-  test(`team escapes table statistic ${key}`, () => {
+  test(key === "position" ? "team ignores untrusted rank attribute when state is authoritative" : `team escapes table statistic ${key}`, () => {
     const f = teamFixture();
     f.hass.states["sensor.position"].attributes[key] = attack;
-    assertEscaped(render(f).shadowRoot.innerHTML);
+    const html = render(f).shadowRoot.innerHTML;
+    if (key === "position") {
+      assert.match(html, /<span class="rank-num">1<\/span>/);
+      assert.ok(!html.includes(attack));
+      assert.ok(!html.includes(escapedAttack), "unused attribute must not override rank state");
+      assert.doesNotMatch(html, /<svg\b/i);
+    } else {
+      assertEscaped(html);
+    }
   });
   test(`tournament escapes table statistic ${key}`, () => {
     const f = tableFixture();

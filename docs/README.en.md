@@ -6,7 +6,7 @@ This is the community fork **Areaman51/hass-handball.net**, based on **miggi92/h
 
 ## Release status
 
-**0.1.0 is the first regular community-fork release, tagged v0.1.0.** The release contains the previously live-accepted hardening and all three bundled cards. This does not imply a complete feature/version test matrix. Switching an existing original installation to this fork has **not been tested in practice**.
+**Version0.2.0, tagged v0.2.0:** validated source freshness, conservative provider-confirmed match status, repaired team-card rank, optional `appearance: screenshot`, and working native action handlers. Runtime bytes have bounded independent reviews, native HA2026.12.0 tests and targeted live/user acceptance; versioning changes only the manifest compared with those runtime bytes. This is not a full feature/version matrix or a successful original-to-fork migration test.
 
 The code combines the PR 88 history with additional public-client-token, request-scoped User-Agent, API/coordinator error-handling and security/robustness fixes. It is therefore not fully byte-identical to an unchanged running HA installation; validating a baseline does not mean those extra changes have been deployed. Python regression tests and additional Node tests are run locally. A real API smoke check of selected data paths succeeded, but this is not a full release acceptance. The pytest suite uses Home Assistant stubs when HA is absent; these are not real HA integration, browser or HACS migration tests. Final counts and results must refer to the specific tested commit. Existing GitHub workflows do not run pytest/Node.
 
@@ -18,10 +18,10 @@ Read the detailed [installation, migration and rollback guide in German](install
 
 1. Open **Settings → Marketplace → Add from link**, or use the [main guide's repository button](../README.md#empfohlen-benutzerdefiniertes-repository--ohne-dateikopieren).
 2. Add `https://github.com/Areaman51/hass-handball.net` as an **Integration**. Accept the community-content warning and connect GitHub when prompted.
-3. Choose **Install** on its repository page and select the regular **v0.1.0** version. The Marketplace downloads and places the files itself. Follow any restart prompt; restart HA after integration updates.
+3. Choose **Install** on its repository page and select the regular **v0.2.0** version. The Marketplace downloads and places the files itself. Follow any restart prompt; restart HA after integration updates.
 4. Configure **Handball.net** under **Settings → Devices & services**. All three JavaScript cards are included and loaded automatically by the backend; no separate card repository or manual resource registration is needed. Configuring desired dashboard cards and their entity IDs is still required.
 
-The GitHub connection belongs to HA's Marketplace, not to a handball.net token field. Choose **v0.1.0** for a fixed release instead of the moving `main` branch. `zip_release: false` remains intentional: the automatic installer uses tagged source files, not the optional attached `handballnet.zip`. See the [official Marketplace guide](https://www.home-assistant.io/integrations/marketplace/) and [version rules](https://contributors.home-assistant.io/marketplace/guides/releases/). The [verification record](pruefstand.md) distinguishes native installer tests from full browser and migration acceptance.
+The GitHub connection belongs to HA's Marketplace, not to a handball.net token field. Choose **v0.2.0** for a fixed release instead of the moving `main` branch. `zip_release: false` remains intentional: the automatic installer uses tagged source files, not the optional attached `handballnet.zip`. See the [official Marketplace guide](https://www.home-assistant.io/integrations/marketplace/) and [version rules](https://contributors.home-assistant.io/marketplace/guides/releases/). The [verification record](pruefstand.md) separates source-copy runtime checks, historical installer tests, browser and migration acceptance.
 
 For an existing original installation, create a full HA backup and preserve the previous complete component directory before changing sources. **Do not delete existing HA config entries, edit .storage, or install original and fork side by side.** Both use `handballnet`; a domain-owner conflict can block a second source. Do not select deletion/uninstallation just to unblock the fork. The controlled source migration remains untested. Manual source copying is documented only as a fallback, not the normal installation route. A full backup restore reverts later changes in its restored scope and needs a deliberate recovery decision.
 
@@ -42,7 +42,7 @@ Options separate polling intervals from central logo management. `update_interva
 
 Per-team game, statistics, table-position, health and live sensors, one live binary sensor and one calendar; club overview; tournament table, matchday schedule, positions and calendar. The no-table knockout helper has limitations and still relies on a legacy participant fallback.
 
-“Live” primarily means a two-hour window after scheduled start, not a confirmed live status. Schedule/table caches can last one hour and team information six hours. The default polling interval may delay detecting a kickoff. Declared custom actions currently have handler-binding issues; prefer native HA entry reload and diagnostics UI.
+LIVE now requires explicit provider status flags; unverified cancellation codes remain unknown. Schedule/table caches can last one hour and team information six hours, so a confirmed status is not a freshness/push guarantee. Diagnostics and health expose validated fetch completion separately from cache hits and processing time. All three native action handlers are repaired. Remaining limits include mobile table clipping, mixed rank-slot/team binding, time-based health played counters and statistics that may treat intermediate scores as final; see the [verification record](pruefstand.md) and [data contract](../DATENQUALITAET.md).
 
 Three cards are included and automatically loaded by the integration:
 
@@ -55,7 +55,7 @@ next_match_entity: sensor.example_club_next_match
 live_ticker_entity: sensor.example_club_live_ticker
 ```
 
-Replace fictional entity IDs with actual IDs. `table_position_entity` is supported by the card, but the regular team table-position sensor currently lacks the `position` attribute it expects. See the [card guide](dashboard-karten.md) for this limitation and table/schedule examples. Built-in preview data is not evidence of a working connection.
+Replace fictional entity IDs with actual IDs. `table_position_entity` now reads the actual sensor state; a narrow legacy attribute fallback applies only to a missing state. `appearance: screenshot` optionally selects local white/turquoise styling; default `theme` preserves HA styling. See the [card guide](dashboard-karten.md). Built-in preview data is not evidence of a working connection.
 
 ## Troubleshooting and contributions
 

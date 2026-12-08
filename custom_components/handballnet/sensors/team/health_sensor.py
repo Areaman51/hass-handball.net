@@ -36,6 +36,17 @@ class HandballHealthSensor(HandballBaseSensor):
                 coordinator_perf
             )
 
+        api = getattr(self.coordinator, "_api", None)
+        observe = getattr(api, "get_freshness", None)
+        if observe is not None:
+            bucket = self._get_team_bucket()
+            attributes["data_freshness"] = [
+                row for row in observe()
+                if (row["source"] in ("team_info", "team_schedule")
+                    and row["source_id"] == self._team_id)
+                or (row["source"] == "league_table"
+                    and row["source_id"] == bucket.get("tournament_id"))
+            ]
         return attributes
 
     def _compact_coordinator_perf(

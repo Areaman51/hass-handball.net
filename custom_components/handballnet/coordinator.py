@@ -10,6 +10,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from . import http_client
 from .api import HandballNetAPI
+from .match_status import is_live_match, match_status
 from .const import (
     CONF_ENTITY_TYPE,
     CONF_TEAM_ID,
@@ -97,7 +98,7 @@ class HandballDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 update_started,
                 entity_type=self._entity_type,
                 teams=0,
-                is_live=False,
+                is_live=result["is_live"],
             )
             result["perf"] = self._perf_snapshot
             return result
@@ -219,7 +220,7 @@ class HandballDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "entity_type": self._entity_type,
             "teams": {},
             "tournament": tournament_bucket,
-            "is_live": False,
+            "is_live": bool(self._get_live_matches(matches)),
             "perf": self._perf_snapshot,
         }
         self._log_perf(
@@ -455,6 +456,7 @@ class HandballDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     "id": match.get("id"),
                     "startsAt": match.get("startsAt"),
                     "state": match.get("state"),
+                    "match_status": match_status(match),
                     "homeTeam": {
                         "id": match.get("homeTeam", {}).get("id"),
                         "name": match.get("homeTeam", {}).get("name"),
@@ -493,15 +495,7 @@ class HandballDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return sorted(matches, key=lambda item: item.get("startsAt") or 0)
 
     def _get_live_matches(self, matches: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        now_ts = datetime.now(timezone.utc).timestamp()
-        return [
-            match
-            for match in matches
-            if isinstance(match.get("startsAt"), int)
-            and match["startsAt"] / 1000
-            <= now_ts
-            <= match["startsAt"] / 1000 + 7200
-        ]
+        return [match for match in matches if is_live_match(match)]
 
     def _get_next_match(self, matches: list[dict[str, Any]]) -> dict[str, Any] | None:
         now = datetime.now(timezone.utc)
@@ -510,7 +504,7 @@ class HandballDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if not isinstance(start_ts, int):
                 continue
             start = datetime.fromtimestamp(start_ts / 1000, tz=timezone.utc)
-            if start > now:
+            if start > now and match_status(match) != "finished":
                 return self._create_match_info(match, include_result=False)
         return None
 
@@ -522,7 +516,7 @@ class HandballDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if not isinstance(start_ts, int):
                 continue
             start = datetime.fromtimestamp(start_ts / 1000, tz=timezone.utc)
-            if start <= now:
+            if start <= now and match_status(match) == "finished":
                 last_match = self._create_match_info(match, include_result=True)
         return last_match
 
@@ -543,6 +537,7 @@ class HandballDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "opponent": opponent,
             "is_home": match.get("isHomeMatch", False),
             "starts_at": match.get("startsAt"),
+            "match_status": match_status(match),
             "starts_at_formatted": time_formats["formatted"],
             "starts_at_local": time_formats["local"],
             "field": match.get("field", {}).get("name"),
@@ -554,6 +549,7 @@ class HandballDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     "home_goals": match.get("homeGoals"),
                     "away_goals": match.get("awayGoals"),
                     "state": match.get("state"),
+                    "match_status": match_status(match),
                 }
             )
 
@@ -607,7 +603,8 @@ class HandballDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "upcoming_matches": sum(
                 1 for match in matches if (match.get("startsAt") or 0) > now_ms
             ),
-            "fetched_at": now.isoformat(),
+            "fetched_at": now.isoformat(),  # Legacy processing timestamp, NOT network freshness.
+            "processed_at": now.isoformat(),
         }
 
         # The new /api/new endpoints do not provide per-match "lastUpdated".

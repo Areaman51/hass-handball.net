@@ -43,6 +43,7 @@ async def async_get_config_entry_diagnostics(
     coordinator = getattr(entry, "runtime_data", None)
     data = (getattr(coordinator, "data", None) or {}) if coordinator else {}
     teams = data.get("teams") or {}
+    last_exception = getattr(coordinator, "last_exception", None)
 
     return {
         "entry": {
@@ -54,12 +55,24 @@ async def async_get_config_entry_diagnostics(
         "api": {
             "base_url": HANDBALL_NET_NEW_API_BASE_URL,
             "referer_base": HANDBALL_NET_WEB_URL,
-            "endpoints_currently_failing": dict(http_client._failures),
+            # Failure signatures can contain response bodies, not just status codes.
+            "endpoints_currently_failing": {
+                endpoint: "failure details omitted" for endpoint in http_client._failures
+            },
+            "data_freshness": getattr(getattr(coordinator, "_api", None), "get_freshness", lambda: [])(),
+            "freshness_contract": "Completed validated source fetch; cache hits never advance success; restart is unknown",
+
         },
         "coordinator": {
             "last_update_success": getattr(coordinator, "last_update_success", None),
             "update_interval": str(getattr(coordinator, "update_interval", None)),
-            "last_exception": repr(getattr(coordinator, "last_exception", None)),
+            "last_exception": type(last_exception).__name__
+            if last_exception is not None else None,
         },
         "teams": {team_id: _summarize_team(b) for team_id, b in teams.items()},
+        "tournament": {
+            "tournament_id": (data.get("tournament") or {}).get("tournament_id"),
+            "table_rows": len((data.get("tournament") or {}).get("table_rows") or []),
+            "match_count": len((data.get("tournament") or {}).get("matches") or []),
+        },
     }

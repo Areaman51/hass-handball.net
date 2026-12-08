@@ -6,6 +6,7 @@
  * Config:
  *   type: custom:handball-team-card
  *   title: "SG Musterstadt"            # optional – overrides auto-detected name
+ *   appearance: screenshot             # optional – theme (default) or screenshot
  *   table_position_entity: sensor.xyz_tabellenplatz   # optional
  *   next_match_entity:     sensor.xyz_naechstes_spiel # optional
  *   live_ticker_entity:    sensor.xyz_live_ticker     # optional – shows live score
@@ -48,6 +49,10 @@ class HandballTeamCard extends HTMLElement {
   }
 
   setConfig(config) {
+    if (config.appearance != null &&
+        !["theme", "screenshot"].includes(config.appearance)) {
+      throw new Error("appearance must be 'theme' or 'screenshot'");
+    }
     if (
       !config.table_position_entity &&
       !config.next_match_entity &&
@@ -205,7 +210,12 @@ class HandballTeamCard extends HTMLElement {
   _renderTablePosition(tableState) {
     if (!tableState) return "";
     const a = tableState.attributes;
-    if (!a.position) return "";
+    // The integration publishes rank as state; previews may only have attributes.
+    const rawPosition = tableState.state ?? a.position;
+    const position = typeof rawPosition === "number" ||
+      (typeof rawPosition === "string" && /^\d+$/.test(rawPosition.trim()))
+      ? Number(rawPosition) : NaN;
+    if (!Number.isSafeInteger(position) || position < 1) return "";
 
     const rawDiff = Number(a.goal_difference);
     const diffLabel = isNaN(rawDiff)
@@ -220,7 +230,7 @@ class HandballTeamCard extends HTMLElement {
         <div class="section-title">Tabellenplatz</div>
         <div class="pos-row">
           <div class="rank-block">
-            <span class="rank-num">${handballTeamEsc(a.position)}</span>
+            <span class="rank-num">${handballTeamEsc(position)}</span>
             <span class="rank-dot">.</span>
           </div>
           <div class="pos-stats">
@@ -572,6 +582,51 @@ class HandballTeamCard extends HTMLElement {
           align-items: center;
           gap: 3px;
         }
+        ${this._config.appearance === "screenshot" ? `
+        /* Card-local screenshot palette; never alter the dashboard theme. */
+        :host {
+          --primary-color: #009bbd;
+          --rgb-primary-color: 0,155,189;
+          --primary-text-color: #222;
+          --secondary-text-color: #666;
+          --text-primary-color: #fff;
+          --divider-color: #ddd;
+          --card-background-color: #fff;
+          --secondary-background-color: #eee;
+          --error-color: #db4437;
+          font-family: Arial, sans-serif;
+          color: #222;
+        }
+        ha-card {
+          display: block;
+          background: #fff;
+          border: 1px solid #ddd;
+          border-radius: 16px;
+          box-shadow: none;
+          box-sizing: border-box;
+          font-family: Arial, sans-serif;
+          font-size: 14px;
+          line-height: normal;
+          color: #222;
+        }
+        /* Match the 14px reference even when HA uses another root font. */
+        .card-title { font-size: 14px; }
+        .live-chip { font-size: 9.10px; }
+        .section-title { font-size: 9.52px; }
+        .live-badge { font-size: 9.52px; }
+        .live-team-name { font-size: 10.92px; }
+        .live-score { font-size: 30.8px; }
+        .rank-num { font-size: 44.8px; }
+        .rank-dot { font-size: 22.4px; }
+        .wdl-num { font-size: 16.10px; }
+        .wdl-lbl { font-size: 9.10px; }
+        .meta-item { font-size: 11.2px; }
+        .points-val { font-size: 14px; }
+        .match-date { font-size: 11.2px; }
+        .match-name { font-size: 10.92px; }
+        .match-vs { font-size: 10.08px; }
+        .match-field { font-size: 10.50px; }
+        ` : ""}
       </style>
       <ha-card>
         <div class="card-header">
@@ -652,7 +707,7 @@ class HandballTeamCardEditor extends HTMLElement {
           font-size: 0.78rem;
           color: var(--secondary-text-color);
         }
-        input {
+        input, select {
           font: inherit;
           color: var(--primary-text-color);
           background: var(--card-background-color);
@@ -668,6 +723,13 @@ class HandballTeamCardEditor extends HTMLElement {
         }
       </style>
       <div class="grid">
+        <div class="field">
+          <label for="appearance">Darstellung</label>
+          <select id="appearance" data-key="appearance">
+            <option value="theme" ${this._config?.appearance !== "screenshot" ? "selected" : ""}>HA-Theme (Standard)</option>
+            <option value="screenshot" ${this._config?.appearance === "screenshot" ? "selected" : ""}>Screenshot – hell und türkis</option>
+          </select>
+        </div>
         <div class="field">
           <label for="title">Titel (optional)</label>
           <input
@@ -726,6 +788,9 @@ class HandballTeamCardEditor extends HTMLElement {
 
     this.shadowRoot.querySelectorAll("input").forEach((input) => {
       input.addEventListener("change", this._onValueChanged.bind(this));
+    });
+    this.shadowRoot.querySelectorAll("select").forEach((select) => {
+      select.addEventListener("change", this._onValueChanged.bind(this));
     });
   }
 }
