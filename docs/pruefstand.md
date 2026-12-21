@@ -1,4 +1,17 @@
-# Prüfstand0.2.0
+# Prüfstand – main-Wartung und historische Releases
+
+## Wartungsstand auf main – 21. Dezember 2026
+
+Dieser Abschnitt gilt für die Quelländerung auf `main`, **nicht für das unveränderte Tag `v0.2.0`**. Es gibt durch diesen Auftrag kein neues Release und keinen Versionsbump.
+
+- Unabhängiges Review des fünf Dateien umfassenden Laufzeitdeltas einschließlich Nachreview abgeschlossen. Zwei vorbestehende Schnittstellenbefunde zunächst rot reproduziert und behoben: Zwischenstände bzw. ungültige Torpaare dürfen nicht als normale Endresultate in kompakten Spieltagsdaten erscheinen. Kein offener Sicherheits-/Logikbefund im abgegrenzten Diff; kein vollständiger Sicherheits-/Abhängigkeitsaudit.
+- Eingefrorener, live abgenommener Laufzeitstand: **462 Pythonfälle jeweils unter 3.13/3.14, 215 Nodefälle, drei JS-Syntaxprüfungen**. Native HA2026.12.3-Prüfung mit echten Flows, Kalendern, Diensten, veröffentlichten Entityattributen und neuen Prozess: **55/55 + 55/55**. Unverändertes v0.2.0 gesondert nativ auf HA2026.12.2 und2026.12.3 jeweils45+45 geprüft. Keine Testmatrix über alle Coreversionen.
+- Nach geordneter Integrations-/Objektsicherung fünf Dateien gezielt in der Referenzinstallation aktiviert, genau ein Core-Neustart mit beobachtetem Ausfall und geladenem Wiederanlauf. **35/35 lesende Nachherprüfungen**:57exakte Quellen,29verfügbareEntitäten,zweigeladeneEinträge, Rangslot-/Statistik-/Ligaspielplanvertrag und Kalender-/Konfigurationserhalt.48lokale Einbau-/Publikations-/Semantiktests sichern den Einbauhelfer, nicht als Integrationstests mitzählen.
+- Native Browserprüfungen der Ligatabelle bei320/390/1100px sowie zehn reale Browserfälle des Spielplankartenverbrauchers. Nach Einbau eigene Nutzeransicht für Teamkarte, Spielplan und seitlich erreichbare rechte Tabellenspalten bestätigt. Das ist keine automatisierte vollständige Companion-/Touch-/Tastaturmatrix.
+- Veröffentlichungsbaum übernimmt dieselben57Runtimequellen und Regressionstests bytegenau; zusätzlich aktuelle Dokumentation. Lokale Tests des endgültigen Sourceexports und GitHub-CI sind getrennte Belege. Ein Sourcecommit ist kein neuer Tag-/Marketplace-Installer-/Migrationsnachweis.
+- Grenzen: keine pauschale Voll-Lintfreiheit; gezielte bisherige Ruffbefunde bleiben. Keine Sicherheitsentwarnung für die ganze HA-Instanz; tatsächliche Produktionspaket-/Importinventarisierung war mit dem verfügbaren Zugriff nicht möglich. Kein produktiver Bibliothekstausch oder Crash-/Exploitversuch. Unbelegte Absagecodes, sonstige Tabellenkennzahlen, Saisonwechsel und vollständige Quellenmigration bleiben getrennt.
+
+## Historischer Prüfstand0.2.0
 
 Stand: **8. Dezember2026**. Der Runtimeumfang umfasst Diensthandlerreparatur, Teamkartenrang, optionales `appearance: screenshot` sowie Datenfrische/konservativen Spielstatus. Gegenüber dem live abgenommenen Code ändert die Versionierung nur `manifest.json`; keine neue Produktfunktion durch die Veröffentlichung.
 

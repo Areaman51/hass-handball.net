@@ -1,5 +1,7 @@
 # Handball.net Community für Home Assistant
 
+> **Wartungsstand auf `main`, 21. Dezember 2026:** Die folgenden Korrekturen sind im Quellbranch enthalten, aber **nicht im unveränderten Release-Tag `v0.2.0`**: horizontal erreichbare Ligatabelle, echte Rangslots sowie bestätigte Endstände für Health, Statistik und Ligaspielplan. Der Stand ist unabhängig reviewt, auf HA 2026.12.3 nativ und nach Liveeinbau technisch sowie durch die eigene Nutzeransicht abgenommen. **Kein neues Release/Tag und kein Versionsbump durch dieses Source-Update.** Details: [Prüfstand](docs/pruefstand.md) und [Datenvertrag](DATENQUALITAET.md).
+
 Spielpläne, Tabellen, Mannschaften und Kalender von **handball.net** in Home Assistant – mit drei mitgelieferten Dashboard-Karten.
 
 **Community-Fork:** [Areaman51/hass-handball.net](https://github.com/Areaman51/hass-handball.net)
@@ -38,7 +40,7 @@ Dieser Fork führt Verbesserungen aus der PR-88-Historie, zusätzliche Reparatur
 - Tatsächliche validierte Abrufzeiten, Cachetreffer und monotones Datenalter getrennt in Diagnose/Health ausweisen; [Frische- und Statusvertrag](DATENQUALITAET.md).
 - Rangdarstellung mit dem regulären Team-Tabellenplatzsensor und optionaler Screenshotoptik (`appearance: screenshot`) der Teamkarte.
 
-Die Daten kommen von einem externen Dienst. Vollständigkeit, Verfügbarkeit und Live-Aktualität sind nicht garantiert. **LIVE verlangt bestätigte Providerflags**, nicht nur einen vergangenen Anwurf; unbelegte Status-/Absagecodes bleiben unbekannt. Caches begrenzen weiterhin die Aktualität. Offen bleiben mobile Tabellenbeschneidung, der widersprüchliche Rangslot-/Teamvertrag, zeitbasierte Health-Spielzähler, Zwischenstandsheuristiken der Statistik und ein Legacy-Pokal-Teilnehmerfallback. Details: [Datenqualität](DATENQUALITAET.md), [Entitäten](docs/entitaeten.md), [Karten](docs/dashboard-karten.md).
+Die Daten kommen von einem externen Dienst. Vollständigkeit, Verfügbarkeit und Live-Aktualität sind nicht garantiert. **LIVE verlangt bestätigte Providerflags**, nicht nur einen vergangenen Anwurf; unbelegte Status-/Absagecodes bleiben unbekannt. Caches begrenzen weiterhin die Aktualität. Die genannten Tabellen-/Rangslot-/Zählerkorrekturen gelten für den Wartungsstand auf `main`, noch nicht für das ältere Tag `v0.2.0`. Ein Legacy-Pokal-Teilnehmerfallback, sonstige Tabellenkennzahlen, unbekannte Absagecodes und allgemeine Provider-Datenrichtigkeit bleiben begrenzt. Details: [Datenqualität](DATENQUALITAET.md), [Entitäten](docs/entitaeten.md), [Karten](docs/dashboard-karten.md).
 
 ## Installation
 

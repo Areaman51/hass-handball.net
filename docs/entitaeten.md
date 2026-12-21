@@ -1,5 +1,7 @@
 # Entitäten, Attribute und Kalender
 
+Diese Beschreibung gilt für den Wartungsstand auf `main` vom21.12.2026. Das unveränderte Tag `v0.2.0` enthält die neuen Rangslot-/Zähler-/Ergebnisvertragskorrekturen noch nicht; siehe [Prüfstand](pruefstand.md).
+
 [Zur Hauptanleitung](../README.md)
 
 Quelle: `sensor.py`, `binary_sensor.py`, `calendar.py`, die Klassen unter `sensors`/`calendars` und der Coordinator. Entitäts-IDs werden durch Home Assistant vergeben und können von Beispielen abweichen. Die folgenden Namen beschreiben Funktionen, nicht garantierte ID-Suffixe.
@@ -40,9 +42,9 @@ Nicht alle Attribute haben dieselbe Form:
 
 ### Statistik
 
-`total_matches`, `finished_matches`, `upcoming_matches`, `wins`, `draws`, `losses`, `goals_scored`, `goals_conceded`, `goal_difference`; bei vorhandenen abgeschlossenen Spielen zusätzlich `win_percentage`, `draw_percentage`, `loss_percentage`, `avg_goals_scored`, `avg_goals_conceded`.
+`total_matches`, `finished_matches`, `unscored_finished_matches`, `upcoming_matches`, `wins`, `draws`, `losses`, `goals_scored`, `goals_conceded`, `goal_difference`; bei vorhandenen auswertbaren Abschlüssen zusätzlich `win_percentage`, `draw_percentage`, `loss_percentage`, `avg_goals_scored`, `avg_goals_conceded`.
 
-Als beendet zählt der Code entweder `state == Post` **oder** zwei vorhandene Torwerte. Das kann bei laufenden Partien mit Zwischenstand zu einer anderen Einordnung als in der offiziellen Tabelle führen. Die Statistik ist eine Berechnung aus dem abgerufenen Spielplan, keine verbindliche Tabellenwertung. Im Sonderfall ohne beendete Spiele wird `total_matches` derzeit mit `0` ausgegeben, auch wenn künftige Spiele vorhanden sind.
+Ausgewertet werden ausschließlich kanonisch bestätigte Abschlüsse mit zwei nichtnegativen echten Ganzzahl-Torwerten. Booleans, Strings, Floats, negative oder fehlende Werte bilden kein Endresultat. `finished_matches` zählt diese auswertbaren Endstände; `unscored_finished_matches` zählt bestätigte Abschlüsse ohne verwertbares Torpaar. Ein tatsächliches0:0 bleibt gültig, ein fehlendes Ergebnis wird nicht dazu erfunden. `total_matches` bleibt auch ohne gültigen Endstand die Gesamtzahl. `upcoming_matches` verlangt zukünftigen Anwurf ohne bestätigten Live-/Endstatus. Die Statistik ist eine Berechnung aus dem abgerufenen Spielplan, keine verbindliche Tabellenwertung.
 
 ### Health und Verfügbarkeit
 
@@ -58,7 +60,7 @@ Als beendet zählt der Code entweder `state == Post` **oder** zwei vorhandene To
 
 Health-`data_freshness` und Diagnose-`api.data_freshness` trennen vollständigen validierten Abruf, Cachetreffer, Fehler und monotones Datenalter. `cache_present` bedeutet vorhanden, nicht TTL-frisch. Cachetreffer erneuern keine Netzwerk-Erfolgszeit. `processed_at` und das kompatibel erhaltene `fetched_at` messen Verarbeitung, keine Netzwerkfrische. Nach Neustart oder Verdrängung aus der begrenzten Historie ist eine frühere Erfolgszeit unbekannt.
 
-Diagnoseexporte enthalten für fehlgeschlagene Endpunkte nur einen neutralen Fehlerhinweis und für `last_exception` den Klassentyp statt Exceptiontext oder Providerantwort. Die Health-Zähler für bereits angepfiffene Spiele bleiben zeitbasiert; die Statistikheuristik oben wird durch dieses begrenzte Inkrement nicht korrigiert. Details und verbleibende Statuskataloggrenzen: [Datenqualität](../DATENQUALITAET.md).
+Diagnoseexporte enthalten für fehlgeschlagene Endpunkte nur einen neutralen Fehlerhinweis und für `last_exception` den Klassentyp statt Exceptiontext oder Providerantwort. Health-`played_matches` zählt bestätigte Abschlüsse, auch ohne verwertbare Endtore; deshalb kann der Wert von Statistik-`finished_matches` abweichen. Ein vergangener Anwurf oder alte `Post`-Angaben überstimmen kein explizites kanonisches Unknown. Details und verbleibende Statuskataloggrenzen: [Datenqualität](../DATENQUALITAET.md).
 
 ### Live-Binärsensor
 
@@ -98,23 +100,25 @@ Beim Plattformaufbau wird für jede vorhandene Tabellenzeile ein Sensor **Platz 
 
 Attribute: `team_id`, `team_name`, `team_acronym`, `position`, `points`, `games_played`, `wins`, `draws`, `losses`, `goals_scored`, `goals_conceded`, `goal_difference`, `promoted`, `relegated`, `win_percentage`, `draw_percentage`, `loss_percentage`, `avg_goals_scored`, `avg_goals_conceded`, `points_per_game`, `is_leader`, `is_last_place`, `is_promotion_zone`, `is_relegation_zone`; bei vorhandenen Daten Teamlogo als Bild.
 
-**Grenzen:** Name und Unique ID basieren auf dem anfänglichen Rang, die spätere Datenauflösung versucht zuerst die anfängliche Team-ID. Deshalb ist „Platz N“ kein garantierter, dauerhaft derselbe Tabellenplatz. Neue Zeilen führen während des laufenden Setups nicht automatisch zum Nachanlegen weiterer Positionsentitäten; gegebenenfalls Eintrag neu laden. `points_per_game` hat derzeit eine auffällige Berechnungsformel und sollte nicht als belastbare sportliche Kennzahl verwendet werden.
+Der Sensor **Platz N** folgt jetzt dem aktuellen Tabellenrang N, nicht dauerhaft der beim Setup dort stehenden Mannschaft. Die Attribute können bei Rangwechseln daher eine andere Mannschaft beschreiben. Fehlende oder mehrdeutige Rangpositionen bleiben unbekannt; ein altes Mannschaftslogo wird nicht als aktuelles weitergereicht. Bestehende Entity-/Unique-IDs, gespeicherte Namen und Gerätebezug werden nicht umbenannt. Verbraucher, die eine feste Mannschaft erwarten, vor dem Update prüfen und nicht allein auf einen gespeicherten Anzeigenamen vertrauen.
+
+**Weitere Grenzen:** Neue Zeilen führen während des laufenden Setups nicht automatisch zum Nachanlegen weiterer Positionsentitäten; gegebenenfalls Eintrag neu laden. `points_per_game` hat derzeit eine auffällige Berechnungsformel und sollte nicht als belastbare sportliche Kennzahl verwendet werden.
 
 ### Spielplan-Sensor
 
-Zustand: Anzahl der Begegnungen mit Startzeit in der Zukunft.
+Zustand: Anzahl der Begegnungen mit zukünftiger Startzeit ohne bestätigten Live-/Endstatus.
 
 | Attribut | Bedeutung |
 |---|---|
-| `total_matches`, `played_matches`, `remaining_matches` | Zählung nach Startzeit; „played“ bedeutet hier angepfiffen/vergangen, nicht bestätigt beendet |
+| `total_matches`, `played_matches`, `remaining_matches` | Alle geladenen Spiele, kanonisch bestätigte Abschlüsse bzw. künftige Begegnungen ohne bestätigten Live-/Endstatus |
 | `next_match_at` | Nächster Spielbeginn als Epoch-Millisekunden oder `None` |
 | `current_matchday_index` | Nullbasierter Index der automatisch bestimmten aktuellen Gruppe |
 | `matchday_mode` | `round` oder `calendar_week` |
 | `matchdays` | Vollständige gruppierte Liste aus den geladenen Spielen |
 | `upcoming_matches` | Höchstens 21 kommende Begegnungen |
-| `recent_results` | Höchstens 21 Begegnungen mit vergangenem Start, neueste zuerst; Tore können fehlen |
+| `recent_results` | Höchstens21bestätigt beendete Begegnungen, neueste zuerst; ungültige oder fehlende Torpaare bleiben unbekannt |
 
-Eine Spieltagsgruppe enthält `label`, `round`, `start`, `end`, `matches`. Eine kompakte Begegnung enthält `id`, `starts_at`, `home`, `away`, `field`, bei Ergebnisansichten zusätzlich `home_goals` und `away_goals`.
+Eine Spieltagsgruppe enthält `label`, `round`, `start`, `end`, `matches`. Eine kompakte Begegnung enthält `id`, `starts_at`, `home`, `away`, `field`, `match_status`, bei Ergebnisansichten zusätzlich `home_goals` und `away_goals`. Ein numerisches Torpaar wird nur bei bestätigtem Abschluss mit zwei gültigen nichtnegativen Ganzzahlen ausgegeben; sonst beide Torfelder `null`. Die unveränderte Spielplankarte zeigt dann die Anwurfzeit statt eines vermeintlichen Endresultats. Dies ist keine neue Live-Zwischenstandsanzeige.
 
 Wenn alle datierten Spiele eine ganzzahlige Rundennummer besitzen, wird danach gruppiert; andernfalls nach ISO-Kalenderwochen in UTC. Der aktuelle Spieltag richtet sich nach dem mittleren Starttermin plus zwei Stunden. Die großen Attribute `matchdays`, `upcoming_matches` und `recent_results` sind als nicht aufzuzeichnende Recorder-Attribute markiert. Historische Datenbankstände dieser Listen sollten daher nicht als Archiv des Spielplans vorausgesetzt werden.
 

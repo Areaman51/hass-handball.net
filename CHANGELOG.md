@@ -24,6 +24,16 @@ Vor einem Update sichern; bestehenden Einträgen, Logos und Dashboardverweisen k
 
 Mobile Tabellenbeschneidung und widersprüchlicher Rangslot-/Teamvertrag bleiben offen. Health-`played_matches` bleibt zeitbasiert; die Statistikheuristik kann Zwischenstände als beendet werten. Keine vollständige Absagestatus-, Saisonwechsel-, Marketplace-Migrations- oder Funktionsmatrix zugesagt. Cachezeiten bleiben wirksam; „LIVE“ ist kein Push-/Aktualitätsversprechen. Die vollständige Althistorie folgt unverändert darunter.
 
+## Unveröffentlichter main-Wartungsstand – 21. Dezember 2026
+
+Nicht Teil des unveränderten Tags `v0.2.0`; keine neue Versionsnummer oder zusätzliches Release durch diese Source-Veröffentlichung.
+
+- Ligatabelle horizontal scrollbar und fokussierbar, ohne entfernte Spalten oder künstlich verkleinerte Schrift.
+- Bestehende Platzsensoren als echte Rangslots: Attribute folgen dem aktuellen Tabellenplatz, fehlende/mehrdeutige Rangpositionen bleiben unbekannt. IDs, gespeicherte Namen und Gerätebezug bleiben erhalten; Verbraucher vor dem Update auf die geänderte Teamzuordnung prüfen.
+- Health und Ligaspielplan zählen bestätigte Abschlüsse statt bloß vergangener Anwurfzeiten. Teamstatistik verwendet nur bestätigte, vollständig gültige Endtorpaare; unverwertbare Abschlüsse werden separat ausgewiesen, nicht als 0:0.
+- Kompakte Spieltagsdaten behalten den kanonischen Status. Zwischenstände oder ungültige/fehlende Torpaare erscheinen nicht mehr als normale Endresultate; die unveränderte Spielplankarte zeigt dann die Anwurfzeit. Keine neue Live-Zwischenstandsanzeige.
+- Unabhängiges Nachreview, native HA2026.12.3-Funktionsprüfung und technische sowie nutzerseitige Liveabnahme abgeschlossen. Prüfumfang und Grenzen im [Prüfstand](docs/pruefstand.md).
+
 ## 0.1.0 – 16. November 2026
 
 Erstes reguläres Release des Community-Forks **Areaman51/hass-handball.net**, aufgebaut auf dem MIT-lizenzierten Original von **miggi92** und der PR-88-Historie. Die bisherigen Urheberhinweise bleiben erhalten; Zusammenarbeit ist ausdrücklich willkommen.

@@ -1,5 +1,7 @@
 # Handball.net Community for Home Assistant
 
+> **Maintenance on `main`, 21 December 2026:** horizontally reachable league-table columns, true rank slots and provider-confirmed result accounting are now part of the source branch. This runtime delta was independently reviewed, tested natively on HA2026.12.3, verified after a targeted live installation and accepted in the user's own view. These changes are **not in the unchanged `v0.2.0` tag**. This source update creates no new release/tag or manifest version. See the [German verification record](pruefstand.md).
+
 **German is the primary documentation language:** [full installation and user guide](../README.md).
 
 This is the community fork **Areaman51/hass-handball.net**, based on **miggi92/hass-handball.net** under the [MIT license](../LICENSE). Original copyright notices are retained. This fork does not imply that the original project has been abandoned. Collaboration with its maintainers and other contributors is welcome. This is not an official handball.net or Home Assistant integration.

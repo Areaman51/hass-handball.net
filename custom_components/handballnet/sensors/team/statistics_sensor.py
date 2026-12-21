@@ -1,6 +1,8 @@
 from typing import Any, Dict, List
 from .base_sensor import HandballBaseSensor
+from ...match_status import match_status
 import logging
+import time
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -36,17 +38,22 @@ class HandballStatisticsSensor(HandballBaseSensor):
     def _calculate_statistics(
         self, matches: List[Dict[str, Any]]
     ) -> tuple[str | None, dict[str, Any]]:
-        # Filter only finished matches (those with results)
+        # A score (or legacy state) cannot override an explicit canonical status.
         finished_matches = []
         upcoming_matches = []
+        unscored_finished_matches = 0
+        now_ms = time.time() * 1000
 
         for match in matches:
-            if match.get("state") == "Post" or (
-                match.get("homeGoals") is not None
-                and match.get("awayGoals") is not None
-            ):
-                finished_matches.append(match)
-            else:
+            if match_status(match) == "finished":
+                if all(type(match.get(key)) is int and match[key] >= 0
+                       for key in ("homeGoals", "awayGoals")):
+                    finished_matches.append(match)
+                else:
+                    unscored_finished_matches += 1
+            elif (match_status(match) != "live"
+                  and type(match.get("startsAt")) is int
+                  and match["startsAt"] > now_ms):
                 upcoming_matches.append(match)
 
         total_matches = len(finished_matches)
@@ -83,10 +90,11 @@ class HandballStatisticsSensor(HandballBaseSensor):
 
         if total_matches == 0:
             return (
-                "Noch keine beendeten Spiele",
+                "Keine auswertbaren Endergebnisse" if unscored_finished_matches else "Noch keine beendeten Spiele",
                 {
-                    "total_matches": 0,
+                    "total_matches": len(matches),
                     "finished_matches": 0,
+                    "unscored_finished_matches": unscored_finished_matches,
                     "upcoming_matches": len(upcoming_matches),
                     "wins": 0,
                     "draws": 0,
@@ -102,6 +110,7 @@ class HandballStatisticsSensor(HandballBaseSensor):
             {
                 "total_matches": len(matches),
                 "finished_matches": total_matches,
+                "unscored_finished_matches": unscored_finished_matches,
                 "upcoming_matches": len(upcoming_matches),
                 "wins": wins,
                 "draws": draws,

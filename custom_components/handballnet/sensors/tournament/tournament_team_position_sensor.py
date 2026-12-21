@@ -77,17 +77,18 @@ class HandballTournamentTeamPositionSensor(HandballBaseSensor):
         team_logo = team_data.get("team_logo")
         if team_logo:
             return self.utils.normalize_logo_url(team_logo)
-        return self._attr_entity_picture
+        return None  # Never reuse the previous occupant's logo for this slot.
 
     def _get_team_data(self) -> Dict[str, Any]:
         tournament_bucket = self._get_tournament_bucket()
-        team_positions = tournament_bucket.get("team_positions", {})
-        if self._team_id and self._team_id in team_positions:
-            return team_positions[self._team_id]
-
-        table_rows = tournament_bucket.get("table_rows", [])
-        for team_row in table_rows:
-            if team_row.get("team_id") == self._team_id or team_row.get("position") == self._position:
-                return team_row
-
-        return {}
+        # The registry identity/name is a rank slot, not a permanent team ID.
+        if type(self._position) is not int or self._position < 1:
+            return {}
+        rows = [
+            row for row in tournament_bucket.get("table_rows", [])
+            if isinstance(row, dict)
+            and type(row.get("position")) is int
+            and row["position"] == self._position
+        ]
+        # Missing or ambiguous positions must not resurrect the initial team.
+        return rows[0] if len(rows) == 1 else {}
