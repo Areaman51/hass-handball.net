@@ -1,8 +1,17 @@
-# Prüfstand – main-Wartung und historische Releases
+# Prüfstand – Version0.2.1 und historische Releases
+
+## Release0.2.1 – 21. Dezember 2026
+
+Version0.2.1 bündelt die nachfolgend dokumentierte, unabhängig reviewte und technisch sowie nutzerseitig live abgenommene Wartung. Gegenüber den abgenommenen Python-/Kartenbytes unterscheidet sich der Laufzeitumfang nur in `manifest.json`: Version0.2.1. Keine neue Abhängigkeit, kein veränderter Workflow, keine ID-/Options-/Logo-/Dashboardmigration.
+
+Der exakte Releaseexport wird mit der bestehenden Python-/Node-Suite, drei JS-Syntaxprüfungen, relativen Dokumentationslinks/YAML-Beispielen und dem unveränderten Release-Pakethelfer geprüft. Native Funktionsprüfung unter HA2026.12.3 einschließlich Wiederanlauf im neuen Prozess wird gegen genau diesen versionierten Export ausgeführt; die nachfolgend beschriebenen55Prüfungen je Prozess sind keine bloßen Modulimports. Lokale Releaseprüfung, tatsächliche GitHub-CI und öffentliche Paket-/Tagbytes werden getrennt verifiziert.
+
+Die Releaseveröffentlichung installiert oder startet auf der vorhandenen HA-Instanz nichts erneut. Ein regulärer Installer-/Marketplace-/OAuth-/Original→Fork-Quellenwechsel ist damit nicht neu abgenommen; ein veröffentlichtes Release kann dort erst nach dem üblichen Aktualisieren der Quelle sichtbar werden.
+
 
 ## Wartungsstand auf main – 21. Dezember 2026
 
-Dieser Abschnitt gilt für die Quelländerung auf `main`, **nicht für das unveränderte Tag `v0.2.0`**. Es gibt durch diesen Auftrag kein neues Release und keinen Versionsbump.
+Dieser Abschnitt dokumentiert die Laufzeitabnahme der zunächst auf `main` veröffentlichten Wartung. Version0.2.1 übernimmt genau diese Python-/Kartenbytes; allein die Manifestversion und Releaseanleitung ändern sich. Der alte Tag `v0.2.0` bleibt historisch unverändert.
 
 - Unabhängiges Review des fünf Dateien umfassenden Laufzeitdeltas einschließlich Nachreview abgeschlossen. Zwei vorbestehende Schnittstellenbefunde zunächst rot reproduziert und behoben: Zwischenstände bzw. ungültige Torpaare dürfen nicht als normale Endresultate in kompakten Spieltagsdaten erscheinen. Kein offener Sicherheits-/Logikbefund im abgegrenzten Diff; kein vollständiger Sicherheits-/Abhängigkeitsaudit.
 - Eingefrorener, live abgenommener Laufzeitstand: **462 Pythonfälle jeweils unter 3.13/3.14, 215 Nodefälle, drei JS-Syntaxprüfungen**. Native HA2026.12.3-Prüfung mit echten Flows, Kalendern, Diensten, veröffentlichten Entityattributen und neuen Prozess: **55/55 + 55/55**. Unverändertes v0.2.0 gesondert nativ auf HA2026.12.2 und2026.12.3 jeweils45+45 geprüft. Keine Testmatrix über alle Coreversionen.

@@ -1,6 +1,6 @@
 # Handball.net Community für Home Assistant
 
-> **Wartungsstand auf `main`, 21. Dezember 2026:** Die folgenden Korrekturen sind im Quellbranch enthalten, aber **nicht im unveränderten Release-Tag `v0.2.0`**: horizontal erreichbare Ligatabelle, echte Rangslots sowie bestätigte Endstände für Health, Statistik und Ligaspielplan. Der Stand ist unabhängig reviewt, auf HA 2026.12.3 nativ und nach Liveeinbau technisch sowie durch die eigene Nutzeransicht abgenommen. **Kein neues Release/Tag und kein Versionsbump durch dieses Source-Update.** Details: [Prüfstand](docs/pruefstand.md) und [Datenvertrag](DATENQUALITAET.md).
+> **Version `0.2.1`, 21. Dezember 2026:** horizontal erreichbare Ligatabelle, echte Rangslots sowie bestätigte Endstände für Health, Statistik und Ligaspielplan. Der Programmcode ist unabhängig reviewt, auf HA2026.12.3 nativ und nach Liveeinbau technisch sowie in der eigenen Nutzeransicht abgenommen. Gegenüber diesen abgenommenen Python-/Kartenbytes ändert die Versionierung nur das Manifest. Details: [Prüfstand](docs/pruefstand.md) und [Datenvertrag](DATENQUALITAET.md).
 
 Spielpläne, Tabellen, Mannschaften und Kalender von **handball.net** in Home Assistant – mit drei mitgelieferten Dashboard-Karten.
 
@@ -10,8 +10,8 @@ Spielpläne, Tabellen, Mannschaften und Kalender von **handball.net** in Home As
 
 Dieser Fork führt Verbesserungen aus der PR-88-Historie, zusätzliche Reparaturen am API-Zugriff und Sicherheits-/Robustheitskorrekturen zusammen. Der öffentliche Source-Stand ist dadurch nicht vollständig bytegleich mit einer unverändert weiterlaufenden HA-Installation; eine Prüfung des Ausgangsstands belegt keine Ausrollung dieser zusätzlichen Änderungen. Er ist ein eigenständiges Community-Angebot, keine offizielle Integration von handball.net oder Home Assistant. Damit ist **keine Aussage über eine Aufgabe des Originalprojekts** verbunden. Zusammenarbeit mit dem Originalprojekt und anderen Beitragenden ist ausdrücklich willkommen.
 
-> **Version `0.2.0` – Datenfrische, bestätigter Spielstatus und Teamkartenreparatur:** [Release `v0.2.0`](https://github.com/Areaman51/hass-handball.net/releases/tag/v0.2.0).
-> Der Laufzeitstand ist nativ auf HA2026.12.0 sowie nach gezieltem Liveeinbau technisch und in einer kurzen Nutzer-Funktionskontrolle geprüft. Das ist keine vollständige Funktions-/Versionsmatrix oder Abnahme einer Original→Fork-Migration. Vor einem Umstieg [Backup, Umstieg und Rollback](docs/installation-und-umstieg.md) lesen. Bestehende Konfigurationseinträge **nicht löschen**.
+> **Reguläres Release:** [v0.2.1](https://github.com/Areaman51/hass-handball.net/releases/tag/v0.2.1).
+> Keine vollständige Funktions-/Versionsmatrix oder Abnahme einer Original→Fork-Migration. Vor einem Umstieg [Backup, Umstieg und Rollback](docs/installation-und-umstieg.md) lesen. Bestehende Konfigurationseinträge **nicht löschen**.
 
 [English summary](docs/README.en.md) · [Änderungen](CHANGELOG.md) · [Mitmachen](CONTRIBUTING.md) · [Sicherheit und historische Daten](SECURITY.md)
 
@@ -40,11 +40,11 @@ Dieser Fork führt Verbesserungen aus der PR-88-Historie, zusätzliche Reparatur
 - Tatsächliche validierte Abrufzeiten, Cachetreffer und monotones Datenalter getrennt in Diagnose/Health ausweisen; [Frische- und Statusvertrag](DATENQUALITAET.md).
 - Rangdarstellung mit dem regulären Team-Tabellenplatzsensor und optionaler Screenshotoptik (`appearance: screenshot`) der Teamkarte.
 
-Die Daten kommen von einem externen Dienst. Vollständigkeit, Verfügbarkeit und Live-Aktualität sind nicht garantiert. **LIVE verlangt bestätigte Providerflags**, nicht nur einen vergangenen Anwurf; unbelegte Status-/Absagecodes bleiben unbekannt. Caches begrenzen weiterhin die Aktualität. Die genannten Tabellen-/Rangslot-/Zählerkorrekturen gelten für den Wartungsstand auf `main`, noch nicht für das ältere Tag `v0.2.0`. Ein Legacy-Pokal-Teilnehmerfallback, sonstige Tabellenkennzahlen, unbekannte Absagecodes und allgemeine Provider-Datenrichtigkeit bleiben begrenzt. Details: [Datenqualität](DATENQUALITAET.md), [Entitäten](docs/entitaeten.md), [Karten](docs/dashboard-karten.md).
+Die Daten kommen von einem externen Dienst. Vollständigkeit, Verfügbarkeit und Live-Aktualität sind nicht garantiert. **LIVE verlangt bestätigte Providerflags**, nicht nur einen vergangenen Anwurf; unbelegte Status-/Absagecodes bleiben unbekannt. Caches begrenzen weiterhin die Aktualität. Die Tabellen-/Rangslot-/Zählerkorrekturen sind in `v0.2.1` enthalten. Ein Legacy-Pokal-Teilnehmerfallback, sonstige Tabellenkennzahlen, unbekannte Absagecodes und allgemeine Provider-Datenrichtigkeit bleiben begrenzt. Details: [Datenqualität](DATENQUALITAET.md), [Entitäten](docs/entitaeten.md), [Karten](docs/dashboard-karten.md).
 
 ## Installation
 
-Voraussetzungen: eine gesicherte Home-Assistant-Installation und ausgehender HTTPS-Zugriff auf handball.net. `hacs.json` nennt Home Assistant **2026.11.0** als Mindestversion; der aktuelle Laufzeitstand wurde gezielt nativ auf **2026.12.0** geprüft, nicht auf jeder Version dazwischen.
+Voraussetzungen: eine gesicherte Home-Assistant-Installation und ausgehender HTTPS-Zugriff auf handball.net. `hacs.json` nennt Home Assistant **2026.11.0** als Mindestversion; der aktuelle Laufzeitstand wurde gezielt nativ auf **2026.12.3** geprüft, nicht auf jeder Version dazwischen.
 
 <a id="marketplace-als-benutzerdefiniertes-repository--migration-noch-ungetestet"></a>
 
@@ -57,13 +57,13 @@ Voraussetzungen: eine gesicherte Home-Assistant-Installation und ausgehender HTT
 1. Den Button öffnen und die eigene Home-Assistant-Instanz auswählen. Alternativ **Einstellungen → Marketplace → Aus Link hinzufügen** öffnen; die Bezeichnung kann je nach Sprache leicht abweichen.
 2. Als Repository `https://github.com/Areaman51/hass-handball.net` angeben und **Integration** wählen, falls nach einer Kategorie gefragt wird. Das ist die Quelle des Forks, nicht das Originalrepository.
 3. Falls nötig die Marketplace-Warnung bestätigen und die angebotene **GitHub-Verbindung** herstellen. Diese Verbindung gehört zu deiner HA-Instanz; kein persönlicher Token wird in dieser Integration eingetragen.
-4. Quelle hinzufügen, ihre Repositoryseite öffnen und **Installieren** wählen; für diesen Stand die reguläre Version **`v0.2.0`** verwenden. Der Marketplace übernimmt Download und Dateiablage.
+4. Quelle hinzufügen, ihre Repositoryseite öffnen und **Installieren** wählen; für diesen Stand die reguläre Version **`v0.2.1`** verwenden. Der Marketplace übernimmt Download und Dateiablage.
 5. Falls Home Assistant einen Neustart verlangt, diesen über die Oberfläche durchführen. Nach einem Integrationsupdate HA neu starten und den Browser beziehungsweise die Companion-App neu laden.
 6. Bei einer **Neuinstallation** über **Einstellungen → Geräte & Dienste → Integration hinzufügen → Handball.net** ein Team, einen Verein oder eine Liga einrichten; siehe [Neueinrichtung](#neueinrichtung). Vorhandene Einträge bei einem Quellenwechsel nicht erneut anlegen.
 
 **Die drei Dashboard-Karten kommen mit.** Die Integration stellt deren JavaScript beim Laden automatisch bereit. Kein separates Frontend-Repository und kein händischer Eintrag unter Dashboard-Ressourcen ist erforderlich. Die gewünschte Karte und ihre Entitäten müssen anschließend im eigenen Dashboard ausgewählt beziehungsweise konfiguriert werden; das ist Einrichtung, keine zusätzliche Installation. Beispiele stehen unter [Dashboard-Karten](#dashboard-karten).
 
-Für einen reproduzierbaren Stand **`v0.2.0`** statt des beweglichen Entwicklungsbranches `main` wählen. Tag und Manifest führen dieselbe Version (`v0.2.0` / `0.2.0`). `zip_release: false` bleibt bewusst erhalten: der Marketplace installiert die Quelldateien dieses Tags; das zusätzliche `handballnet.zip` ist dafür nicht erforderlich. Hinweise: [offizielle Marketplace-Anleitung](https://www.home-assistant.io/integrations/marketplace/) und [Releases](https://contributors.home-assistant.io/marketplace/guides/releases/). Die historischen Installerprüfungen früherer Tags sind kein neuer Nachweis für dieses Tag; aktuelle Grenzen stehen im [Prüfstand](docs/pruefstand.md).
+Für einen reproduzierbaren Stand **`v0.2.1`** statt des beweglichen Entwicklungsbranches `main` wählen. Tag und Manifest führen dieselbe Version (`v0.2.1` / `0.2.1`). `zip_release: false` bleibt bewusst erhalten: der Marketplace installiert die Quelldateien dieses Tags; das zusätzliche `handballnet.zip` ist dafür nicht erforderlich. Hinweise: [offizielle Marketplace-Anleitung](https://www.home-assistant.io/integrations/marketplace/) und [Releases](https://contributors.home-assistant.io/marketplace/guides/releases/). Die historischen Installerprüfungen früherer Tags sind kein neuer Nachweis für dieses Tag; aktuelle Grenzen stehen im [Prüfstand](docs/pruefstand.md).
 
 **Bestehendes Original nicht parallel installieren oder löschen.** Original und Fork nutzen dieselbe Domain `handballnet`. Der kontrollierte Wechsel einer schon verwalteten Originalinstallation ist separat abzunehmen und bislang nicht praktisch getestet. Insbesondere nicht „Integration löschen“ oder „Löschen und deinstallieren“ wählen, um den Fork freizuschalten. Erst [Backup, Quellenwechsel und Rückweg](docs/installation-und-umstieg.md) lesen.
 

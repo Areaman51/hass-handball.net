@@ -1,6 +1,6 @@
 # Entitäten, Attribute und Kalender
 
-Diese Beschreibung gilt für den Wartungsstand auf `main` vom21.12.2026. Das unveränderte Tag `v0.2.0` enthält die neuen Rangslot-/Zähler-/Ergebnisvertragskorrekturen noch nicht; siehe [Prüfstand](pruefstand.md).
+Diese Beschreibung gilt für Version0.2.1 vom21.12.2026. Die Rangslot-/Zähler-/Ergebnisvertragskorrekturen sind in diesem Release enthalten; das ältere Tag `v0.2.0` bleibt unverändert. Siehe [Prüfstand](pruefstand.md).
 
 [Zur Hauptanleitung](../README.md)
 
