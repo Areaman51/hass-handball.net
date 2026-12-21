@@ -76,11 +76,11 @@ live_ticker_entity: sensor.sg_beispielstadt_live_ticker
 table_position_entity: sensor.beispielliga_platz_3
 ```
 
-`platz_3` ist nur ein fiktives Beispiel. Prüfe bei einer mannschaftsbezogenen Anzeige den Sensor anhand von `team_name`/`team_id`. Auf dem Wartungsstand `main` folgt dieser Sensor dem Rang und kann bei einem Rangwechsel eine andere Mannschaft anzeigen; für eine dauerhaft feste Mannschaft den regulären Team-Tabellenplatzsensor verwenden. Das ältere Tag `v0.2.0` besitzt noch den gemischten Positions-/Teamvertrag.
+`platz_3` ist nur ein fiktives Beispiel. Prüfe bei einer mannschaftsbezogenen Anzeige den Sensor anhand von `team_name`/`team_id`. Ab Version0.2.1 folgt dieser Sensor dem Rang und kann bei einem Rangwechsel eine andere Mannschaft anzeigen; für eine dauerhaft feste Mannschaft den regulären Team-Tabellenplatzsensor verwenden. Das ältere Tag `v0.2.0` besitzt noch den gemischten Positions-/Teamvertrag.
 
-**Rangslotvertrag auf main seit21.12.2026:** Positionssensoren folgen dem aktuellen Tabellenrang, nicht dauerhaft einer beim Setup dort stehenden Mannschaft. IDs, gespeicherte Namen und Gerätebezug bleiben erhalten; Mannschaftsattribute und Logo können bei Rangwechseln wechseln. Fehlende/mehrdeutige Ränge bleiben unbekannt. Verbraucher vor dem Update prüfen und keinen Platzsensor allein wegen der aktuellen Mannschaft dauerhaft umbenennen. Das unveränderte Tag `v0.2.0` hat noch den früheren gemischten Vertrag.
+**Rangslotvertrag ab Version0.2.1:** Positionssensoren folgen dem aktuellen Tabellenrang, nicht dauerhaft einer beim Setup dort stehenden Mannschaft. IDs, gespeicherte Namen und Gerätebezug bleiben erhalten; Mannschaftsattribute und Logo können bei Rangwechseln wechseln. Fehlende/mehrdeutige Ränge bleiben unbekannt. Verbraucher vor dem Update prüfen und keinen Platzsensor allein wegen der aktuellen Mannschaft dauerhaft umbenennen. Das unveränderte Tag `v0.2.0` hat noch den früheren gemischten Vertrag.
 
-**Mobile Ligatabelle auf main:** Die vollständige Tabelle liegt in einer horizontal scrollbar ausgeführten, fokussierbaren Region. Auf schmalen Displays seitlich scrollen, um rechte Spalten zu erreichen; keine Spalte wird entfernt oder die Schrift künstlich verkleinert. Die Korrektur gehört zum Wartungsstand auf `main`, noch nicht zum älteren Tag `v0.2.0`.
+**Mobile Ligatabelle ab Version0.2.1:** Die vollständige Tabelle liegt in einer horizontal scrollbar ausgeführten, fokussierbaren Region. Auf schmalen Displays seitlich scrollen, um rechte Spalten zu erreichen; keine Spalte wird entfernt oder die Schrift künstlich verkleinert. Die Korrektur ist in `v0.2.1` enthalten, nicht im älteren unveränderten Tag `v0.2.0`.
 
 **Achtung Demo:** Wenn keine der konfigurierten Entitäten existiert, kann die Teamkarte eingebaute Musterdaten anzeigen. Eine hübsche Vorschau beweist deshalb nicht, dass die Einrichtung funktioniert. Entitäten immer unter den HA-Zuständen prüfen.
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1 – 21. Dezember 2026
+
+### Wartungskorrekturen
+
+- Ligatabelle horizontal scrollbar und fokussierbar, ohne entfernte Spalten oder künstlich verkleinerte Schrift.
+- Bestehende Platzsensoren als echte Rangslots: Attribute folgen dem aktuellen Tabellenplatz, fehlende/mehrdeutige Rangpositionen bleiben unbekannt. IDs, gespeicherte Namen und Gerätebezug bleiben erhalten; Verbraucher vor dem Update auf die geänderte Teamzuordnung prüfen.
+- Health und Ligaspielplan zählen bestätigte Abschlüsse statt bloß vergangener Anwurfzeiten. Teamstatistik verwendet nur bestätigte, vollständig gültige Endtorpaare; unverwertbare Abschlüsse werden separat ausgewiesen, nicht als0:0 erfunden.
+- Kompakte Spieltagsdaten behalten den kanonischen Status. Zwischenstände oder ungültige/fehlende Torpaare erscheinen nicht mehr als normale Endresultate; die unveränderte Spielplankarte zeigt dann die Anwurfzeit. Keine neue Live-Zwischenstandsanzeige.
+
+### Release und Prüfung
+
+Die zuvor auf `main` veröffentlichten Wartungskorrekturen sind jetzt als reguläres `v0.2.1` versioniert. Die Python-/Kartenbytes sind unabhängig reviewt, nativ auf HA2026.12.3 und nach gezieltem Liveeinbau technisch sowie in der eigenen Nutzeransicht abgenommen. Gegenüber diesen abgenommenen Programmbytes ändern die Releasevorbereitungen nur die Manifestversion und Dokumentation. Details und Testgrenzen im [Prüfstand](docs/pruefstand.md).
+
+Vor Aktualisierung sichern, bestehende Einträge und IDs erhalten, nach Integrationsupdate HA neu starten und das Frontend vollständig neu laden. Diese Veröffentlichung führt selbst keine Installation oder weiteren Neustart auf vorhandenen Instanzen aus. Keine Abhängigkeits-, Options-, Logo- oder Workflowänderung; die bisherigen Tags bleiben unverändert. Kein vollständiger Installer-/Migrations-/Sicherheitsnachweis.
+
 ## 0.2.0 – 8. Dezember 2026
 
 ### Datenfrische und Spielstatus
@@ -23,16 +38,6 @@ Vor einem Update sichern; bestehenden Einträgen, Logos und Dashboardverweisen k
 ### Verbleibende Grenzen
 
 Mobile Tabellenbeschneidung und widersprüchlicher Rangslot-/Teamvertrag bleiben offen. Health-`played_matches` bleibt zeitbasiert; die Statistikheuristik kann Zwischenstände als beendet werten. Keine vollständige Absagestatus-, Saisonwechsel-, Marketplace-Migrations- oder Funktionsmatrix zugesagt. Cachezeiten bleiben wirksam; „LIVE“ ist kein Push-/Aktualitätsversprechen. Die vollständige Althistorie folgt unverändert darunter.
-
-## Unveröffentlichter main-Wartungsstand – 21. Dezember 2026
-
-Nicht Teil des unveränderten Tags `v0.2.0`; keine neue Versionsnummer oder zusätzliches Release durch diese Source-Veröffentlichung.
-
-- Ligatabelle horizontal scrollbar und fokussierbar, ohne entfernte Spalten oder künstlich verkleinerte Schrift.
-- Bestehende Platzsensoren als echte Rangslots: Attribute folgen dem aktuellen Tabellenplatz, fehlende/mehrdeutige Rangpositionen bleiben unbekannt. IDs, gespeicherte Namen und Gerätebezug bleiben erhalten; Verbraucher vor dem Update auf die geänderte Teamzuordnung prüfen.
-- Health und Ligaspielplan zählen bestätigte Abschlüsse statt bloß vergangener Anwurfzeiten. Teamstatistik verwendet nur bestätigte, vollständig gültige Endtorpaare; unverwertbare Abschlüsse werden separat ausgewiesen, nicht als 0:0.
-- Kompakte Spieltagsdaten behalten den kanonischen Status. Zwischenstände oder ungültige/fehlende Torpaare erscheinen nicht mehr als normale Endresultate; die unveränderte Spielplankarte zeigt dann die Anwurfzeit. Keine neue Live-Zwischenstandsanzeige.
-- Unabhängiges Nachreview, native HA2026.12.3-Funktionsprüfung und technische sowie nutzerseitige Liveabnahme abgeschlossen. Prüfumfang und Grenzen im [Prüfstand](docs/pruefstand.md).
 
 ## 0.1.0 – 16. November 2026
 
