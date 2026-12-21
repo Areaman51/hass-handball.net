@@ -1,5 +1,18 @@
 # Datenfrische und Spielstatus – Version0.2.0
 
+## Wartungsstand auf main vom 21.12.2026 – noch kein neues Release
+
+Die folgenden Änderungen gehören zum Quellstand auf `main`, nicht zum unveränderten Release-Tag `v0.2.0`. Sie wurden unabhängig reviewt, nativ auf HA2026.12.3 geprüft, nach freigegebenem Einbau technisch verifiziert und in der eigenen Nutzeransicht bestätigt. Kein zusätzliches Tag, keine Versionsanhebung und keine automatische Aktualisierung anderer Installationen durch diese Source-Veröffentlichung. Aussagen über verbleibende Legacy-Grenzen in der anschließenden **historischen v0.2.0-Dokumentation** beschreiben jenes Tag, nicht diesen Wartungsstand.
+
+- Health-`played_matches` und die Ligaspielplan-Zähler verwenden bestätigtes `finished`, nicht bloß vergangene Anwurfzeiten. Zukünftige bestätigte Live-/Endstatus zählen nicht als bevorstehend. Die vollständige Matchliste bleibt für Gesamtzahl und Spieltage erhalten. Auch kompakte Spieltags-/Ergebnisdaten behalten `match_status`; die numerischen Ergebnisfelder enthalten ausschließlich bestätigte Endstände mit zwei nichtnegativen Ganzzahlen. Zwischenstände sowie fehlende/ungültige Torpaare werden dort gemeinsam `null`, nicht 0:0. Die unveränderte Spielplankarte zeigt dann die Anwurfzeit statt eines vermeintlichen Endresultats; eine neue Live-Zwischenstandsanzeige ist nicht Teil dieses Wartungsumfangs.
+- Teamstatistik wertet ausschließlich bestätigte Endstände mit zwei nichtnegativen Ganzzahl-Torwerten. Zwischenstände und explizites `unknown` gewinnen nie durch alte `Post`-Angaben. Fehlende/ungültige Endresultate zählen in `unscored_finished_matches`, nicht als erfundenes 0:0. `finished_matches` ist die Zahl auswertbarer Endstände; Health zählt dagegen bestätigte Abschlüsse auch ohne verwertbares Resultat. Bevorstehend heißt zukünftiger Anwurf ohne bestätigten Live-/Endstatus; unbekannter Status wird dadurch nicht zu einer bestätigten Spielzusage.
+- Bestehende Platzsensoren werden echte Rangslots: aktueller Tabellenrang statt dauerhaft gebundener Startmannschaft. Entity-/Unique-IDs, gespeicherte Namen und Gerätebezug bleiben erhalten. Fehlende oder mehrdeutige Rangpositionen werden unbekannt; ein altes Mannschaftslogo darf nicht weiterverwendet werden. Dies ändert die Bedeutung von Mannschaftsattributen bei Rangwechseln und verlangt vor einem Liveeinbau einen Verbraucheraudit.
+- Die Ligatabelle erhält eine horizontal scrollbar ausgeführte, per Tab fokussierbare Region. Keine Spalte wird versteckt und die Schrift nicht künstlich verkleinert. Keine Änderung der Teamkarte, Dashboarddefinitionen, Ressourcenregistrierung, Logos, Optionen, Manifestversion oder Abhängigkeiten.
+
+Die Berechnung sonstiger Tabellenkennzahlen, Absagecodes, Saisonwechsel und allgemeine Provider-Datenrichtigkeit sind keine neue Vollabnahme. Öffentlicher Prüfumfang und Grenzen: [Prüfstand](docs/pruefstand.md). Private Diagnose-/Konfigurationspakete werden nicht veröffentlicht.
+
+## Historischer veröffentlichter Stand v0.2.0
+
 ## Status und Grenzen
 
 Der Laufzeitstand gehört zu0.2.0: unabhängig reviewt, nativ auf HA2026.12.0 geprüft und am08.12. nach gezieltem Liveeinbau technisch und durch eine kurze Nutzer-Funktionskontrolle abgenommen. Die Versionsanhebung ändert gegenüber diesen Python-/Kartenbytes nur das Manifest. Keine ID-/Registry-/Options-/Logo-/Abhängigkeits-/Intervallmigration; kein neuer Poller und keine Benachrichtigungsautomation.

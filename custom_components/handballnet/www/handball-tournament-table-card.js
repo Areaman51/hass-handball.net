@@ -327,8 +327,14 @@ class HandballTournamentTableCard extends HTMLElement {
 
     this._html = `
       <style>
-        :host { display: block; }
+        :host { display: block; min-width: 0; }
         ha-card { overflow: hidden; }
+
+        .table-scroll {
+          max-width: 100%;
+          overflow-x: auto;
+          overscroll-behavior-x: contain;
+        }
 
         .card-header {
           padding: 12px 16px 10px;
@@ -444,6 +450,7 @@ class HandballTournamentTableCard extends HTMLElement {
           <h2>${handballTableEsc(tournamentName)}</h2>
           ${subtitle ? `<div class="subtitle">${handballTableEsc(subtitle)}</div>` : ""}
         </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Ligatabelle horizontal scrollen">
         <table>
           <thead>
             <tr>
@@ -462,6 +469,7 @@ class HandballTournamentTableCard extends HTMLElement {
             ${rows || emptyRow}
           </tbody>
         </table>
+        </div>
       </ha-card>`;
   }
 

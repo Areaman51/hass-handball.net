@@ -598,10 +598,12 @@ class HandballDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         attributes: dict[str, Any] = {
             "total_matches": len(matches),
             "played_matches": sum(
-                1 for match in matches if (match.get("startsAt") or 0) <= now_ms
+                1 for match in matches if match_status(match) == "finished"
             ),
             "upcoming_matches": sum(
-                1 for match in matches if (match.get("startsAt") or 0) > now_ms
+                1 for match in matches if type(match.get("startsAt")) is int
+                and match["startsAt"] > now_ms
+                and match_status(match) not in ("finished", "live")
             ),
             "fetched_at": now.isoformat(),  # Legacy processing timestamp, NOT network freshness.
             "processed_at": now.isoformat(),

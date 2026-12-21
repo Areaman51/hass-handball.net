@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from .base_sensor import HandballBaseSensor
+from ...match_status import match_status
 
 _RECENT_RESULTS = 21  # roughly the last three matchdays
 _UPCOMING = 21
@@ -20,10 +21,17 @@ def _compact(match: dict[str, Any], with_result: bool = True) -> dict[str, Any]:
         "home": home.get("name"),
         "away": away.get("name"),
         "field": (match.get("field") or {}).get("name"),
+        "match_status": match_status(match),
     }
     if with_result:
-        item["home_goals"] = match.get("homeGoals")
-        item["away_goals"] = match.get("awayGoals")
+        home_goals, away_goals = match.get("homeGoals"), match.get("awayGoals")
+        final_result = item["match_status"] == "finished" and all(
+            type(value) is int and value >= 0 for value in (home_goals, away_goals)
+        )
+        # The existing card treats numeric pairs as final; never publish an
+        # intermediate or half-valid pair through that consumer contract.
+        item["home_goals"] = home_goals if final_result else None
+        item["away_goals"] = away_goals if final_result else None
     return item
 
 
@@ -87,8 +95,10 @@ class HandballTournamentScheduleSensor(HandballBaseSensor):
     def _split(self) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         now_ms = time.time() * 1000
         matches = self._matches()
-        upcoming = [m for m in matches if (m.get("startsAt") or 0) > now_ms]
-        played = [m for m in matches if 0 < (m.get("startsAt") or 0) <= now_ms]
+        upcoming = [m for m in matches
+                    if type(m.get("startsAt")) is int and m["startsAt"] > now_ms
+                    and match_status(m) not in ("finished", "live")]
+        played = [m for m in matches if match_status(m) == "finished"]
         return upcoming, played
 
     @property
@@ -117,7 +127,7 @@ class HandballTournamentScheduleSensor(HandballBaseSensor):
         )
         return {
             **self.central_logo_attributes,
-            "total_matches": len(upcoming) + len(played),
+            "total_matches": len(self._matches()),
             "played_matches": len(played),
             "remaining_matches": len(upcoming),
             "next_match_at": upcoming[0].get("startsAt") if upcoming else None,
